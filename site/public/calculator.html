@@ -532,7 +532,7 @@ window.addEventListener('load', () => {
                     
                     if (auth.isMockMode || !user) {
                         // Mock Mode or Unauthenticated Fallback: Save to local store
-                        saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, foodCO2, electricityBill, isRecycler);
+                        saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, finalFoodCO2, electricityBill, isRecycler);
                     } else {
                         // Supabase Mode
                         try {
@@ -542,7 +542,7 @@ window.addEventListener('load', () => {
                                     user_id: user.id,
                                     transportation: parseFloat(travelCO2.toFixed(2)),
                                     electricity: parseFloat(finalEnergyCO2.toFixed(2)),
-                                    food: parseFloat(foodCO2.toFixed(2)),
+                                    food: parseFloat(finalFoodCO2.toFixed(2)),
                                     shopping: 0.5,
                                     water: parseFloat((isRecycler ? 0.1 : 0.3).toFixed(2)),
                                     lifestyle: 0.5,
@@ -564,7 +564,7 @@ window.addEventListener('load', () => {
                         } catch (supabaseError) {
                             console.warn("Carboniq: Supabase write failed. Falling back to Mock Sandbox storage.", supabaseError);
                             auth.isMockMode = true; // Fallback to mock mode dynamically
-                            saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, foodCO2, electricityBill, isRecycler);
+                            saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, finalFoodCO2, electricityBill, isRecycler);
                         }
                     }
                     
@@ -710,7 +710,7 @@ window.addEventListener('load', () => {
         });
 
         // Save to Mock Store helper
-        function saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, foodCO2, electricityBill, isRecycler) {
+        function saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, finalFoodCO2, electricityBill, isRecycler) {
             const mockProfile = auth.mockStore.profile;
             mockProfile.eco_score = sustainability_score;
             mockProfile.co2_offset = Math.round(-total_co2 * 83);
@@ -721,7 +721,7 @@ window.addEventListener('load', () => {
             auth.mockStore.footprints.push({
                 transportation: travelCO2,
                 electricity: finalEnergyCO2,
-                food: foodCO2,
+                food: finalFoodCO2,
                 total_co2: total_co2,
                 sustainability_score: sustainability_score
             });

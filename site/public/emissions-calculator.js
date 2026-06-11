@@ -50,16 +50,16 @@ const EmissionsCalculator = {
      * @returns {number} Diet/lifestyle emissions in tons CO2.
      */
     calculateFoodCO2: function(activeDiet, isRecycler) {
-        let foodCO2 = 2.5; // default to Omnivore
-        if (activeDiet === 'Vegetarian') foodCO2 = 1.5;
-        else if (activeDiet === 'Vegan') foodCO2 = 1.0;
+        let finalFoodCO2 = 2.5; // default to Omnivore
+        if (activeDiet === 'Vegetarian') finalFoodCO2 = 1.5;
+        else if (activeDiet === 'Vegan') finalFoodCO2 = 1.0;
 
         let recyclingOffset = 0;
         if (isRecycler) {
             recyclingOffset = -0.3;
         }
         
-        return Math.max(0.1, foodCO2 + recyclingOffset);
+        return Math.max(0.1, finalFoodCO2 + recyclingOffset);
     },
 
     /**
