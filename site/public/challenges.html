@@ -492,7 +492,9 @@ window.addEventListener('load', () => {
             profiles.forEach((profile, index) => {
                 const rank = index + 1;
                 const isMe = profile.id === currentUserId;
-                const username = isMe ? (profile.username || 'You') : (profile.username || `Steward_${profile.id.substring(0, 5)}`);
+                const escapeHTML = window.carboniqAuth.escapeHTML || (s => s);
+                const rawUsername = isMe ? (profile.username || 'You') : (profile.username || `Steward_${profile.id.substring(0, 5)}`);
+                const username = escapeHTML(rawUsername);
                 
                 let rankBadgeClass = 'bg-white/10 text-on-surface-variant';
                 if (rank === 1) rankBadgeClass = 'bg-yellow-500/20 text-yellow-500';

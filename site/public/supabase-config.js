@@ -284,9 +284,23 @@ document.addEventListener("DOMContentLoaded", () => {
     updateNavbarState();
 });
 
+const escapeHTML = (str) => {
+    if (typeof str !== 'string') return str;
+    return str.replace(/[&<>'"]/g, 
+        tag => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        }[tag] || tag)
+    );
+};
+
 // Export remaining helpers to the global object
 window.carboniqAuth.mockStore = mockStore;
 window.carboniqAuth.getCurrentUser = getCurrentUser;
 window.carboniqAuth.enforceAuth = enforceAuth;
 window.carboniqAuth.showAuthModal = showAuthModal;
 window.carboniqAuth.updateNavbarState = updateNavbarState;
+window.carboniqAuth.escapeHTML = escapeHTML;

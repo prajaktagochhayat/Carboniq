@@ -242,15 +242,15 @@ window.addEventListener('load', () => {
 <!-- Input Area -->
 <div class="p-6 bg-surface-container/40 border-t border-white/5 backdrop-blur-md">
 <div class="flex gap-4 items-center bg-white/5 rounded-2xl border border-white/10 p-2 focus-within:border-primary/40 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
-<button id="chat-attach-btn" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<button id="chat-attach-btn" aria-label="Attach sustainability reports or files" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
 <span class="material-symbols-outlined">attach_file</span>
 </button>
-<input id="chat-input" class="bg-transparent border-none focus:ring-0 flex-grow text-on-surface placeholder:text-on-surface-variant/40" placeholder="Type your sustainability question..." type="text"/>
+<input id="chat-input" aria-label="Type your sustainability query here" class="bg-transparent border-none focus:ring-0 flex-grow text-on-surface placeholder:text-on-surface-variant/40" placeholder="Type your sustainability question..." type="text"/>
 <div class="flex gap-1 items-center">
-<button id="chat-mic-btn" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<button id="chat-mic-btn" aria-label="Use voice-to-text dictation" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
 <span class="material-symbols-outlined">mic</span>
 </button>
-<button id="chat-send-btn" class="bg-gradient-to-r from-primary to-tertiary p-3 rounded-xl text-background hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20">
+<button id="chat-send-btn" aria-label="Send message" class="bg-gradient-to-r from-primary to-tertiary p-3 rounded-xl text-background hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20">
 <span class="material-symbols-outlined font-bold">send</span>
 </button>
 </div>
@@ -521,6 +521,16 @@ window.addEventListener('load', () => {
 
         function renderMessage(role, content) {
             const isUser = role === 'user';
+            
+            // Safe HTML formatting helper
+            const escapeHTML = window.carboniqAuth.escapeHTML || (s => s);
+            const formatAssistantMessage = (text) => {
+                const escaped = escapeHTML(text);
+                return escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            };
+
+            const cleanContent = isUser ? escapeHTML(content) : formatAssistantMessage(content);
+
             const messageHtml = isUser ? `
                 <!-- User Message -->
                 <div class="flex gap-4 max-w-[85%] self-end flex-row-reverse">
@@ -529,7 +539,7 @@ window.addEventListener('load', () => {
                     </div>
                     <div class="flex flex-col gap-2 items-end">
                         <div class="bg-primary/10 p-4 rounded-2xl rounded-tr-none border border-primary/20 text-on-surface leading-relaxed">
-                            ${content}
+                            ${cleanContent}
                         </div>
                         <span class="text-[10px] text-on-surface-variant/50 mr-1">You</span>
                     </div>
@@ -542,7 +552,7 @@ window.addEventListener('load', () => {
                     </div>
                     <div class="flex flex-col gap-2">
                         <div class="bg-surface-container-high p-4 rounded-2xl rounded-tl-none border border-white/5 text-on-surface leading-relaxed">
-                            ${content}
+                            ${cleanContent}
                         </div>
                         <span class="text-[10px] text-on-surface-variant/50 ml-1">Assistant</span>
                     </div>
