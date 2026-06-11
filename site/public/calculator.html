@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Carboniq | Interactive Carbon Calculator</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=Plus+Jakarta+Sans:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<link rel="stylesheet" href="auth-modal.css"/>
+<style>
+        :root {
+            --glass-bg: rgba(15, 42, 32, 0.6);
+            --glass-border: rgba(167, 243, 208, 0.15);
+            --glow-mint: rgba(149, 211, 186, 0.4);
+        }
+
+        body {
+            background-color: #04170f;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(34, 197, 94, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(47, 217, 244, 0.1) 0%, transparent 40%);
+            color: #d1e8da;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button, input, select, textarea {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            border-color: rgba(167, 243, 208, 0.4);
+            box-shadow: 0 12px 48px 0 rgba(149, 211, 186, 0.15);
+        }
+
+        .glow-accent {
+            filter: drop-shadow(0 0 15px rgba(34, 197, 94, 0.4));
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(167, 243, 208, 0.1);
+            height: 6px;
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #95d3ba;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(149, 211, 186, 0.8);
+        }
+
+        .step-transition {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .step-active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom progress ring */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-secondary-fixed-variant": "#00513a",
+                        "error-container": "#93000a",
+                        "inverse-primary": "#2b6954",
+                        "on-background": "#d1e8da",
+                        "secondary-fixed": "#a6f2cf",
+                        "tertiary-fixed": "#a2eeff",
+                        "on-secondary-container": "#87d2b0",
+                        "outline": "#89938d",
+                        "on-primary-fixed-variant": "#0b513d",
+                        "surface-container-lowest": "#01110a",
+                        "on-tertiary-container": "#00c3dd",
+                        "on-secondary-fixed": "#002115",
+                        "inverse-on-surface": "#21342b",
+                        "primary": "#95d3ba",
+                        "secondary": "#8bd6b4",
+                        "on-error": "#690005",
+                        "on-secondary": "#003827",
+                        "tertiary": "#2fd9f4",
+                        "tertiary-fixed-dim": "#2fd9f4",
+                        "surface-container": "#10231b",
+                        "primary-fixed": "#b0f0d6",
+                        "inverse-surface": "#d1e8da",
+                        "surface-container-low": "#0c1f17",
+                        "on-primary": "#003829",
+                        "primary-fixed-dim": "#95d3ba",
+                        "background": "#04170f",
+                        "on-tertiary": "#00363e",
+                        "on-primary-fixed": "#002117",
+                        "on-error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#8bd6b4",
+                        "on-surface": "#d1e8da",
+                        "error": "#ffb4ab",
+                        "on-surface-variant": "#bfc9c3",
+                        "tertiary-container": "#004c57",
+                        "secondary-container": "#005c42",
+                        "surface-variant": "#26392f",
+                        "surface-dim": "#04170f",
+                        "surface": "#04170f",
+                        "on-tertiary-fixed": "#001f25",
+                        "surface-tint": "#95d3ba",
+                        "on-primary-container": "#80bea6",
+                        "surface-container-high": "#1b2e25",
+                        "primary-container": "#064e3b",
+                        "on-tertiary-fixed-variant": "#004e5a",
+                        "outline-variant": "#404944",
+                        "surface-bright": "#2a3d34",
+                        "surface-container-highest": "#26392f"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "section-gap": "80px",
+                        "container-padding": "32px",
+                        "base": "8px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "label-md": ["Inter", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "label-sm": ["Inter", "sans-serif"],
+                        "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+                        "display": ["Plus Jakarta Sans", "sans-serif"],
+                        "headline-lg-mobile": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    fontSize: {
+                        "label-md": ["14px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400" }],
+                        "headline-lg": ["40px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "letterSpacing": "0.08em", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "display": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- Cinematic Preloader -->
+<div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
+    <div style="text-align: center;">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.5rem; font-weight: 800; color: #95d3ba; letter-spacing: -0.03em; display: block; text-shadow: 0 0 15px rgba(149, 211, 186, 0.4); margin-bottom: 1rem; animation: pulse 1.5s infinite ease-in-out;">Carboniq</span>
+        <div style="font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #89938d; text-transform: uppercase; letter-spacing: 0.2em; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+            Loading Intelligence
+            <span style="display: inline-block; width: 4px; height: 4px; background: #2fd9f4; border-radius: 50%; animation: blink 1.4s infinite;"></span>
+        </div>
+    </div>
+</div>
+<style>
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.02); opacity: 1; filter: drop-shadow(0 0 20px rgba(149, 211, 186, 0.6)); }
+}
+@keyframes blink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const preloader = document.getElementById('carboniq-preloader');
+    const appContent = document.getElementById('app-content');
+    if (preloader) {
+        setTimeout(() => {
+            preloader.style.opacity = '0';
+            if (appContent) {
+                appContent.style.opacity = '1';
+            }
+            setTimeout(() => preloader.remove(), 500);
+        }, 1200);
+    }
+});
+</script>
+<div id="app-content" style="opacity: 0; transition: opacity 0.8s ease-in-out;">
+<!-- TopNavBar -->
+<nav class="sticky top-4 z-50 flex justify-between items-center px-8 w-[95%] mx-auto bg-surface-container/60 backdrop-blur-xl rounded-full mt-4 border border-white/15 shadow-xl shadow-[0_0_15px_rgba(149,211,186,0.1)]">
+<div class="flex items-center gap-2">
+<span class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Carboniq</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="index.html">Home</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1 glow-accent" href="calculator.html">Calculator</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="dashboard.html">Dashboard</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="assistant.html">AI Assistant</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="challenges.html">Challenges</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="analytics.html">Analytics</a>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full font-label-md text-label-md hover:scale-105 active:scale-95 transition-all duration-300">Sign In</button>
+</nav>
+<main class="flex-grow container mx-auto px-container-padding py-12 relative">
+<!-- 3D Earth Background Overlay -->
+<div class="absolute top-0 right-0 w-1/2 h-full -z-10 opacity-30 pointer-events-none">
+
+</div>
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Column: Wizard -->
+<div class="lg:col-span-7 flex flex-col gap-8">
+<header>
+<h1 class="text-display font-display text-primary leading-tight">Carbon Footprint <br/><span class="text-tertiary">Estimator</span></h1>
+<p class="text-body-lg text-on-surface-variant mt-4 max-w-xl">
+                        Measure your environmental impact with precision. Our AI-driven engine provides a granular breakdown of your carbon output based on your daily lifestyle choices.
+                    </p>
+</header>
+<div class="glass-card p-8 relative overflow-hidden">
+<!-- Progress Bar -->
+<div class="flex justify-between items-center mb-10 relative">
+<div class="absolute top-1/2 left-0 w-full h-[1px] bg-outline-variant/30 -z-10"></div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full flex items-center justify-center bg-primary text-on-primary font-bold" id="progress-1">1</div>
+<span class="text-label-sm uppercase tracking-widest text-primary">Travel</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container text-on-surface-variant border border-outline-variant/30" id="progress-2">2</div>
+<span class="text-label-sm uppercase tracking-widest text-on-surface-variant">Energy</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-10 h-10 rounded-full flex items-center justify-center bg-surface-container text-on-surface-variant border border-outline-variant/30" id="progress-3">3</div>
+<span class="text-label-sm uppercase tracking-widest text-on-surface-variant">Lifestyle</span>
+</div>
+</div>
+<form id="calculator-form">
+<!-- Step 1: Travel -->
+<div class="step-transition step-active" id="step-1">
+<div class="space-y-8">
+<div>
+<label class="block text-headline-md font-headline-md text-primary mb-4">Annual Road Travel</label>
+<div class="flex items-center gap-6">
+<input class="flex-grow" id="mileage" max="50000" min="0" step="500" type="range" value="12000"/>
+<span class="text-headline-md font-bold text-tertiary min-w-[120px] text-right"><span id="mileage-val">12,000</span> <span class="text-label-sm">mi</span></span>
+</div>
+</div>
+<div>
+<label class="block text-label-md text-on-surface-variant mb-3">Vehicle Type</label>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<button class="vehicle-btn p-4 rounded-xl border border-outline-variant/30 bg-surface-container-low text-on-surface-variant flex flex-col items-center gap-2 hover:border-primary transition-all" type="button">
+<span class="material-symbols-outlined text-3xl">electric_car</span>
+<span class="text-label-sm">Electric</span>
+</button>
+<button class="vehicle-btn p-4 rounded-xl border border-primary bg-primary-container/20 text-primary flex flex-col items-center gap-2 transition-all" type="button">
+<span class="material-symbols-outlined text-3xl">directions_car</span>
+<span class="text-label-sm">Sedan</span>
+</button>
+<button class="vehicle-btn p-4 rounded-xl border border-outline-variant/30 bg-surface-container-low text-on-surface-variant flex flex-col items-center gap-2 hover:border-primary transition-all" type="button">
+<span class="material-symbols-outlined text-3xl">airport_shuttle</span>
+<span class="text-label-sm">SUV</span>
+</button>
+<button class="vehicle-btn p-4 rounded-xl border border-outline-variant/30 bg-surface-container-low text-on-surface-variant flex flex-col items-center gap-2 hover:border-primary transition-all" type="button">
+<span class="material-symbols-outlined text-3xl">motorcycle</span>
+<span class="text-label-sm">Motorbike</span>
+</button>
+</div>
+</div>
+<div>
+<label class="block text-label-md text-on-surface-variant mb-3">Short-haul Flights (per year)</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">flight_takeoff</span>
+<input class="w-full pl-12 pr-4 py-3 bg-white/5 border border-outline-variant/30 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent outline-none" type="number" value="2"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 2: Energy -->
+<div class="step-transition step-hidden" id="step-2">
+<div class="space-y-8">
+<div>
+<label class="block text-headline-md font-headline-md text-primary mb-4">Monthly Electricity Bill</label>
+<div class="flex items-center gap-6">
+<input class="flex-grow" id="energy" max="500" min="0" step="10" type="range" value="120"/>
+<span class="text-headline-md font-bold text-tertiary min-w-[100px] text-right">$<span id="energy-val">120</span></span>
+</div>
+</div>
+<div class="flex items-center justify-between p-6 rounded-2xl bg-primary-container/10 border border-primary/20">
+<div class="flex items-center gap-4">
+<div class="p-3 bg-primary/20 rounded-full text-primary">
+<span class="material-symbols-outlined">wb_sunny</span>
+</div>
+<div>
+<h4 class="font-bold text-primary">Solar Panels Installed</h4>
+<p class="text-label-sm text-on-surface-variant">Reduces grid dependency by ~40%</p>
+</div>
+</div>
+<button class="relative inline-flex h-6 w-11 items-center rounded-full bg-outline-variant/30 transition-colors focus:outline-none" id="solar-toggle" type="button">
+<span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1" id="solar-thumb"></span>
+</button>
+</div>
+<div>
+<label class="block text-label-md text-on-surface-variant mb-3">Heating Source</label>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<button class="heat-btn p-4 rounded-xl border border-primary bg-primary-container/20 text-primary flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined">local_fire_department</span> Gas
+                                        </button>
+<button class="heat-btn p-4 rounded-xl border border-outline-variant/30 bg-surface-container-low text-on-surface-variant flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined">bolt</span> Electric
+                                        </button>
+<button class="heat-btn p-4 rounded-xl border border-outline-variant/30 bg-surface-container-low text-on-surface-variant flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined">heat_pump</span> Heat Pump
+                                        </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 3: Consumption -->
+<div class="step-transition step-hidden" id="step-3">
+<div class="space-y-8">
+<div>
+<label class="block text-headline-md font-headline-md text-primary mb-4">Dietary Preference</label>
+<div class="bg-surface-container p-1 rounded-2xl flex gap-1">
+<button class="diet-btn flex-1 py-3 rounded-xl font-bold text-label-md transition-all bg-primary text-on-primary shadow-lg" type="button">Omnivore</button>
+<button class="diet-btn flex-1 py-3 rounded-xl font-bold text-label-md transition-all text-on-surface-variant hover:text-primary" type="button">Vegetarian</button>
+<button class="diet-btn flex-1 py-3 rounded-xl font-bold text-label-md transition-all text-on-surface-variant hover:text-primary" type="button">Vegan</button>
+</div>
+</div>
+<div class="p-6 rounded-2xl bg-surface-container-low border border-outline-variant/20 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-3xl text-tertiary">recycling</span>
+<div>
+<p class="font-bold">Active Recycler</p>
+<p class="text-label-sm text-on-surface-variant">Paper, Glass, Plastics &amp; Compost</p>
+</div>
+</div>
+<input checked="" class="w-6 h-6 rounded border-outline-variant/30 bg-white/5 text-primary focus:ring-primary" type="checkbox"/>
+</div>
+<div class="bg-primary/5 p-4 rounded-xl border border-primary/10 flex gap-4 items-start">
+<span class="material-symbols-outlined text-primary">info</span>
+<p class="text-body-md text-on-surface-variant italic">Finalizing these choices will generate your comprehensive environmental footprint profile.</p>
+</div>
+</div>
+</div>
+<div class="mt-12 flex justify-between">
+<button class="px-8 py-3 rounded-full border border-outline-variant/30 text-on-surface-variant font-bold opacity-0 pointer-events-none transition-all hover:bg-white/5" id="prev-btn" type="button">Back</button>
+<button class="px-10 py-3 rounded-full bg-gradient-to-r from-primary to-secondary text-on-primary font-bold shadow-lg hover:scale-105 active:scale-95 transition-all" id="next-btn" type="button">Next Step</button>
+</div>
+</form>
+</div>
+</div>
+<!-- Right Column: Live Estimation -->
+<div class="lg:col-span-5">
+<div class="sticky top-28 space-y-6">
+<div class="glass-card p-8 flex flex-col items-center text-center">
+<h3 class="text-label-sm uppercase tracking-[0.2em] text-on-surface-variant mb-8">Estimated Annual Impact</h3>
+<!-- Circular Meter -->
+<div class="relative w-64 h-64 mb-6">
+<svg class="w-full h-full" viewbox="0 0 100 100">
+<circle class="text-surface-container-highest" cx="50" cy="50" fill="transparent" r="42" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary glow-accent progress-ring__circle" cx="50" cy="50" fill="transparent" id="progress-circle" r="42" stroke="currentColor" stroke-dasharray="264" stroke-dashoffset="66" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-[56px] font-bold text-primary leading-none" id="co2-value">8.4</span>
+<span class="text-label-md text-on-surface-variant uppercase">Tons CO2e</span>
+</div>
+</div>
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-tertiary/10 border border-tertiary/30 text-tertiary mb-8">
+<span class="material-symbols-outlined text-[20px]">trending_down</span>
+<span class="text-label-sm font-bold">12% BELOW AVERAGE</span>
+</div>
+<div class="w-full space-y-4 text-left">
+<div class="p-4 rounded-xl bg-surface-container-high/50 border border-outline-variant/10">
+<p class="text-body-md text-on-surface-variant">
+<span class="text-tertiary font-bold">Smart Tip:</span> Switching to solar energy could offset an additional 1.2 tons annually.
+                                </p>
+</div>
+<button id="view-breakdown-btn" class="w-full py-3 rounded-xl border border-primary/40 text-primary font-bold hover:bg-primary/5 transition-colors">
+                                View Full Breakdown
+                            </button>
+</div>
+</div>
+<!-- Secondary Insights Card -->
+<div class="glass-card p-6 overflow-hidden relative">
+<div class="flex items-start justify-between">
+<div>
+<h4 class="font-bold text-white mb-1">Offset Recommendations</h4>
+<p class="text-label-sm text-on-surface-variant">Recommended based on your profile</p>
+</div>
+<span class="material-symbols-outlined text-primary">auto_awesome</span>
+</div>
+<div class="mt-6 flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
+<div class="min-w-[200px] p-4 rounded-xl bg-surface-container-highest/30 border border-white/5 flex flex-col gap-3">
+<img class="w-full h-24 object-cover rounded-lg" data-alt="Close-up of young green tree saplings being planted in dark, fertile soil under soft sunlight. The composition is artistic and macro, emphasizing environmental renewal and sustainability with a deep forest green and mint color palette to match the high-tech cinematic aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6fA5G4hQCanEFo1Y7DSUdcF01co-NQoROk4CwgdfDSf0UaaVN8H5-BWj3N6GxPS_roYGrhiqISOCd-tC1taHtnHdHmr-g13rT2-n-ayRWiNDL7kk3IR86tzXM4c83nMud_iTQGsIkl4T0wGpvtHt_OdZtvIGTvx1QorJKJBAM6426ArGFjthshCEZhcr0e9omp6CLLwZ7h6OGcFWI2a482eSUBfnIkxj4J2d1M_ytAPQxFQiAC8-YXZB313yJjmvIrq9nmkRlIII"/>
+<div class="flex justify-between items-center">
+<span class="text-label-sm font-bold">Forestry Project</span>
+<span class="text-primary font-bold">$12</span>
+</div>
+</div>
+<div class="min-w-[200px] p-4 rounded-xl bg-surface-container-highest/30 border border-white/5 flex flex-col gap-3 opacity-60">
+<img class="w-full h-24 object-cover rounded-lg" data-alt="Rows of modern blue solar panels set against a dramatic dark sky with hints of cyan light at the horizon. The aesthetic is clean and futuristic, focusing on renewable technology and clean energy production in a minimalist yet powerful landscape setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDN5IVdXcmR9MiSrMcrMa7m17PlL2KPnn1tWtD7zX2QWeAG2wAcL9sVFFpTdiJ6wWPsG_4_I_lqj8V_crKymoBtvzyYqXCq3yBZSQkwv63desuFos5tWeKWTu1Xg_34PrtQ2dEahzv0nCOdAEv1evDSWZ12f1Kt_gs0uAq-5Dq1kVySkoPjyBo6MXdjGGewaA1nXBLqta2tBhmg6IcaNoWj72SUj43mAL1Xj3oVFOH16qZaHqnEnLIjNYwbqm7uz_9x4xz0d365PvE"/>
+<div class="flex justify-between items-center">
+<span class="text-label-sm font-bold">Solar Array</span>
+<span class="text-primary font-bold">$18</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full px-container-padding grid grid-cols-1 md:grid-cols-4 gap-gutter bg-surface-container-lowest border-t border-outline-variant/20 pt-section-gap pb-container-padding">
+<div class="md:col-span-1">
+<span class="text-headline-sm font-headline-sm text-primary">Carboniq</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-4 opacity-80">© 2024 Carboniq. Advancing digital environmental stewardship through transparent data and AI insights.</p>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-secondary mb-4">Company</h4>
+<ul class="space-y-2">
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors" href="#">About Us</a></li>
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors" href="#">Methodology</a></li>
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors" href="#">Privacy Policy</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-secondary mb-4">Resources</h4>
+<ul class="space-y-2">
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors" href="#">API Documentation</a></li>
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors" href="#">Carbon Guides</a></li>
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors" href="#">Support Center</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-secondary mb-4">Social</h4>
+<div class="flex gap-4">
+<a class="text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">
+<span class="material-symbols-outlined">public</span>
+</a>
+<a class="text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">
+<span class="material-symbols-outlined">alternate_email</span>
+</a>
+<a class="text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">
+<span class="material-symbols-outlined">rss_feed</span>
+</a>
+</div>
+</div>
+</footer>
+</div>
+<script>
+        let currentStep = 1;
+        const totalSteps = 3;
+
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const co2Val = document.getElementById('co2-value');
+        const progressCircle = document.getElementById('progress-circle');
+
+        // Form Logic
+        nextBtn.addEventListener('click', async () => {
+            if (currentStep < totalSteps) {
+                document.getElementById(`step-${currentStep}`).classList.remove('step-active');
+                document.getElementById(`step-${currentStep}`).classList.add('step-hidden');
+                
+                currentStep++;
+                
+                document.getElementById(`step-${currentStep}`).classList.remove('step-hidden');
+                document.getElementById(`step-${currentStep}`).classList.add('step-active');
+                
+                updateProgress();
+                updateUI();
+            } else {
+                // Final calculation state
+                nextBtn.innerHTML = "Saving to Database...";
+                nextBtn.disabled = true;
+
+                // 1. Calculate final values based on inputs
+                const mileage = Number(mileageInput.value) || 0;
+                const activeVehicle = document.querySelector('.vehicle-btn.border-primary span.text-label-sm')?.innerText || 'Sedan';
+                const flights = Number(document.querySelector('input[type="number"]').value) || 0;
+                const electricityBill = Number(energyInput.value) || 0;
+                const hasSolar = document.getElementById('solar-toggle').classList.contains('bg-primary');
+                const activeHeat = document.querySelector('.heat-btn.border-primary')?.innerText?.trim() || 'Gas';
+                const activeDiet = document.querySelector('.diet-btn.bg-primary')?.innerText || 'Omnivore';
+                const isRecycler = document.querySelector('input[type="checkbox"]').checked;
+
+                // Travel CO2
+                let vehicleFactor = 0.35; // Sedan
+                if (activeVehicle === 'Electric') vehicleFactor = 0.1;
+                else if (activeVehicle === 'SUV') vehicleFactor = 0.5;
+                else if (activeVehicle === 'Motorbike') vehicleFactor = 0.2;
+                
+                const travelCO2 = (mileage * vehicleFactor) / 1000 + (flights * 1.1);
+
+                // Energy CO2
+                let energyCO2 = (electricityBill * 12 * 0.4) / 1000;
+                if (hasSolar) energyCO2 *= 0.6; // 40% reduction
+                
+                let heatingCO2 = 1.5;
+                if (activeHeat === 'Electric') heatingCO2 = 1.2;
+                else if (activeHeat === 'Heat Pump') heatingCO2 = 0.4;
+                
+                const finalEnergyCO2 = energyCO2 + heatingCO2;
+
+                // Diet & Recycling
+                let foodCO2 = 2.5;
+                if (activeDiet === 'Vegetarian') foodCO2 = 1.5;
+                else if (activeDiet === 'Vegan') foodCO2 = 1.0;
+
+                let recyclingOffset = 0;
+                if (isRecycler) recyclingOffset = -0.3;
+
+                const total_co2 = Math.max(0.1, travelCO2 + finalEnergyCO2 + foodCO2 + recyclingOffset);
+                const sustainability_score = Math.max(0, Math.min(100, Math.round(100 - (total_co2 * 5))));
+
+                co2Val.innerHTML = total_co2.toFixed(1);
+
+                try {
+                    const auth = window.carboniqAuth;
+                    const user = await auth.getCurrentUser();
+                    
+                    if (auth.isMockMode || !user) {
+                        // Mock Mode or Unauthenticated Fallback: Save to local store
+                        saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, foodCO2, electricityBill, isRecycler);
+                    } else {
+                        // Supabase Mode
+                        try {
+                            const { error: insertErr } = await auth.supabase
+                                .from('footprints')
+                                .insert({
+                                    user_id: user.id,
+                                    transportation: parseFloat(travelCO2.toFixed(2)),
+                                    electricity: parseFloat(finalEnergyCO2.toFixed(2)),
+                                    food: parseFloat(foodCO2.toFixed(2)),
+                                    shopping: 0.5,
+                                    water: parseFloat((isRecycler ? 0.1 : 0.3).toFixed(2)),
+                                    lifestyle: 0.5,
+                                    total_co2: parseFloat(total_co2.toFixed(2)),
+                                    sustainability_score: sustainability_score
+                                });
+                            if (insertErr) throw insertErr;
+
+                            const { error: profileErr } = await auth.supabase
+                                .from('profiles')
+                                .update({
+                                    eco_score: sustainability_score,
+                                    co2_offset: Math.round(-total_co2 * 83),
+                                    energy_usage: Math.round(electricityBill * 4),
+                                    water_usage: isRecycler ? 1000 : 1300
+                                })
+                                .eq('id', user.id);
+                            if (profileErr) throw profileErr;
+                        } catch (supabaseError) {
+                            console.warn("Carboniq: Supabase write failed. Falling back to Mock Sandbox storage.", supabaseError);
+                            auth.isMockMode = true; // Fallback to mock mode dynamically
+                            saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, foodCO2, electricityBill, isRecycler);
+                        }
+                    }
+                    
+                    nextBtn.innerHTML = "Success!";
+                    setTimeout(() => {
+                        window.location.href = "dashboard.html";
+                    }, 1000);
+                } catch (err) {
+                    console.error("Error saving footprints:", err);
+                    nextBtn.innerHTML = "Error: " + err.message;
+                    alert("Error saving footprints: " + err.message + "\nStack: " + err.stack);
+                    nextBtn.disabled = false;
+                }
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentStep > 1) {
+                document.getElementById(`step-${currentStep}`).classList.remove('step-active');
+                document.getElementById(`step-${currentStep}`).classList.add('step-hidden');
+                
+                currentStep--;
+                
+                document.getElementById(`step-${currentStep}`).classList.remove('step-hidden');
+                document.getElementById(`step-${currentStep}`).classList.add('step-active');
+                
+                updateProgress();
+                updateUI();
+            }
+        });
+
+        function updateUI() {
+            // Update button text
+            if (currentStep === totalSteps) {
+                nextBtn.innerText = "Calculate Results";
+            } else {
+                nextBtn.innerText = "Next Step";
+            }
+
+            // Show/Hide prev button
+            if (currentStep > 1) {
+                prevBtn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                prevBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+        }
+
+        function updateProgress() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const stepEl = document.getElementById(`progress-${i}`);
+                const labelEl = stepEl.nextElementSibling;
+                if (i < currentStep) {
+                    stepEl.innerHTML = '✓';
+                    stepEl.classList.remove('bg-surface-container', 'bg-primary');
+                    stepEl.classList.add('bg-secondary', 'text-on-secondary');
+                } else if (i === currentStep) {
+                    stepEl.innerHTML = i;
+                    stepEl.classList.remove('bg-surface-container', 'bg-secondary');
+                    stepEl.classList.add('bg-primary', 'text-on-primary');
+                    labelEl.classList.add('text-primary');
+                    labelEl.classList.remove('text-on-surface-variant');
+                } else {
+                    stepEl.innerHTML = i;
+                    stepEl.classList.remove('bg-primary', 'bg-secondary');
+                    stepEl.classList.add('bg-surface-container', 'text-on-surface-variant');
+                    labelEl.classList.remove('text-primary');
+                    labelEl.classList.add('text-on-surface-variant');
+                }
+            }
+        }
+
+        // Sliders
+        const mileageInput = document.getElementById('mileage');
+        const mileageVal = document.getElementById('mileage-val');
+        mileageInput.addEventListener('input', (e) => {
+            mileageVal.innerText = Number(e.target.value).toLocaleString();
+            updateLiveCO2();
+        });
+
+        const energyInput = document.getElementById('energy');
+        const energyVal = document.getElementById('energy-val');
+        energyInput.addEventListener('input', (e) => {
+            energyVal.innerText = e.target.value;
+            updateLiveCO2();
+        });
+
+        function updateLiveCO2() {
+            // Mock formula for live updating
+            const m = mileageInput.value / 1000;
+            const e = energyInput.value / 20;
+            const res = (m * 0.4 + e * 0.2 + 2.4).toFixed(1);
+            co2Val.innerText = res;
+            
+            // Adjust circle offset based on value (max 15 as 100%)
+            const perc = Math.min(res / 15, 1);
+            const offset = 264 - (perc * 264);
+            progressCircle.style.strokeDashoffset = offset;
+        }
+
+        // Toggles & Selection
+        document.getElementById('solar-toggle').addEventListener('click', function() {
+            const thumb = document.getElementById('solar-thumb');
+            this.classList.toggle('bg-primary');
+            thumb.classList.toggle('translate-x-6');
+            thumb.classList.toggle('translate-x-1');
+            updateLiveCO2();
+        });
+
+        document.querySelectorAll('.vehicle-btn, .heat-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const group = this.classList.contains('vehicle-btn') ? '.vehicle-btn' : '.heat-btn';
+                document.querySelectorAll(group).forEach(b => {
+                    b.classList.remove('border-primary', 'bg-primary-container/20', 'text-primary');
+                    b.classList.add('border-outline-variant/30', 'bg-surface-container-low', 'text-on-surface-variant');
+                });
+                this.classList.remove('border-outline-variant/30', 'bg-surface-container-low', 'text-on-surface-variant');
+                this.classList.add('border-primary', 'bg-primary-container/20', 'text-primary');
+                updateLiveCO2();
+            });
+        });
+
+        document.querySelectorAll('.diet-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.diet-btn').forEach(b => {
+                    b.classList.remove('bg-primary', 'text-on-primary', 'shadow-lg');
+                    b.classList.add('text-on-surface-variant');
+                });
+                this.classList.add('bg-primary', 'text-on-primary', 'shadow-lg');
+                this.classList.remove('text-on-surface-variant');
+                updateLiveCO2();
+            });
+        });
+
+        // Save to Mock Store helper
+        function saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, foodCO2, electricityBill, isRecycler) {
+            const mockProfile = auth.mockStore.profile;
+            mockProfile.eco_score = sustainability_score;
+            mockProfile.co2_offset = Math.round(-total_co2 * 83);
+            mockProfile.energy_usage = Math.round(electricityBill * 4);
+            mockProfile.water_usage = isRecycler ? 1000 : 1300;
+            localStorage.setItem("carboniq_mock_profile", JSON.stringify(mockProfile));
+            
+            auth.mockStore.footprints.push({
+                transportation: travelCO2,
+                electricity: finalEnergyCO2,
+                food: foodCO2,
+                total_co2: total_co2,
+                sustainability_score: sustainability_score
+            });
+            localStorage.setItem("carboniq_mock_footprints", JSON.stringify(auth.mockStore.footprints));
+        }
+
+        // View Full Breakdown Modal
+        function showBreakdownModal() {
+            // Calculate current values
+            const mileage = Number(mileageInput.value) || 0;
+            const activeVehicle = document.querySelector('.vehicle-btn.border-primary span.text-label-sm')?.innerText || 'Sedan';
+            const flights = Number(document.querySelector('input[type="number"]').value) || 0;
+            const electricityBill = Number(energyInput.value) || 0;
+            const hasSolar = document.getElementById('solar-toggle').classList.contains('bg-primary');
+            const activeHeat = document.querySelector('.heat-btn.border-primary')?.innerText?.trim() || 'Gas';
+            const activeDiet = document.querySelector('.diet-btn.bg-primary')?.innerText || 'Omnivore';
+            const isRecycler = document.querySelector('input[type="checkbox"]').checked;
+
+            // Travel CO2
+            let vehicleFactor = 0.35; // Sedan
+            if (activeVehicle === 'Electric') vehicleFactor = 0.1;
+            else if (activeVehicle === 'SUV') vehicleFactor = 0.5;
+            else if (activeVehicle === 'Motorbike') vehicleFactor = 0.2;
+            const travelCO2 = (mileage * vehicleFactor) / 1000 + (flights * 1.1);
+
+            // Energy CO2
+            let energyCO2 = (electricityBill * 12 * 0.4) / 1000;
+            if (hasSolar) energyCO2 *= 0.6;
+            let heatingCO2 = 1.5;
+            if (activeHeat === 'Electric') heatingCO2 = 1.2;
+            else if (activeHeat === 'Heat Pump') heatingCO2 = 0.4;
+            const finalEnergyCO2 = energyCO2 + heatingCO2;
+
+            // Diet & Recycling
+            let foodCO2 = 2.5;
+            if (activeDiet === 'Vegetarian') foodCO2 = 1.5;
+            else if (activeDiet === 'Vegan') foodCO2 = 1.0;
+            let recyclingOffset = 0;
+            if (isRecycler) recyclingOffset = -0.3;
+            const dietCO2 = Math.max(0.1, foodCO2 + recyclingOffset);
+
+            const total = travelCO2 + finalEnergyCO2 + dietCO2;
+
+            const modalHtml = `
+                <div id="breakdown-modal" class="auth-overlay" style="z-index: 10000;">
+                    <div class="auth-card glass-card max-w-lg p-8 rounded-3xl border border-primary/20 text-on-surface">
+                        <button id="close-breakdown-btn" class="auth-close">&times;</button>
+                        <div class="mb-6 text-center">
+                            <span class="material-symbols-outlined text-primary text-4xl mb-2">analytics</span>
+                            <h3 class="font-headline-md text-headline-md text-primary">Carbon Footprint Breakdown</h3>
+                            <p class="text-on-surface-variant">Estimated annual impact: ${total.toFixed(1)} Tons CO2e</p>
+                        </div>
+                        <div class="space-y-6">
+                            <!-- Travel -->
+                            <div>
+                                <div class="flex justify-between text-body-md mb-2">
+                                    <span class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-secondary">commute</span> Transportation</span>
+                                    <span class="text-secondary font-bold">${travelCO2.toFixed(1)} Tons (${Math.round(travelCO2/total*100 || 0)}%)</span>
+                                </div>
+                                <div class="h-2 bg-surface-container-highest rounded-full overflow-hidden">
+                                    <div class="h-full bg-secondary" style="width: ${travelCO2/total*100 || 0}%"></div>
+                                </div>
+                            </div>
+                            <!-- Energy -->
+                            <div>
+                                <div class="flex justify-between text-body-md mb-2">
+                                    <span class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-tertiary">bolt</span> Household Energy</span>
+                                    <span class="text-tertiary font-bold">${finalEnergyCO2.toFixed(1)} Tons (${Math.round(finalEnergyCO2/total*100 || 0)}%)</span>
+                                </div>
+                                <div class="h-2 bg-surface-container-highest rounded-full overflow-hidden">
+                                    <div class="h-full bg-tertiary" style="width: ${finalEnergyCO2/total*100 || 0}%"></div>
+                                </div>
+                            </div>
+                            <!-- Diet & Lifestyle -->
+                            <div>
+                                <div class="flex justify-between text-body-md mb-2">
+                                    <span class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-primary">restaurant</span> Food & Lifestyle</span>
+                                    <span class="text-primary font-bold">${dietCO2.toFixed(1)} Tons (${Math.round(dietCO2/total*100 || 0)}%)</span>
+                                </div>
+                                <div class="h-2 bg-surface-container-highest rounded-full overflow-hidden">
+                                    <div class="h-full bg-primary" style="width: ${dietCO2/total*100 || 0}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button id="ok-breakdown-btn" class="w-full mt-8 py-3 rounded-xl bg-primary text-on-primary font-bold hover:scale-[1.02] active:scale-[0.98] transition-all">
+                            Got It
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+            // Close listeners
+            const modal = document.getElementById('breakdown-modal');
+            const closeBtn = document.getElementById('close-breakdown-btn');
+            const okBtn = document.getElementById('ok-breakdown-btn');
+
+            const closeModal = () => modal.remove();
+            closeBtn.addEventListener('click', closeModal);
+            okBtn.addEventListener('click', closeModal);
+        }
+
+        // Bind View Full Breakdown Button
+        const viewBreakdownBtn = document.getElementById('view-breakdown-btn');
+        if (viewBreakdownBtn) {
+            viewBreakdownBtn.addEventListener('click', showBreakdownModal);
+        }
+    </script>
+</body></html>

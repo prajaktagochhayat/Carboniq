@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Carboniq | Cinematic Sustainability Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<link href="auth-modal.css" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#002115",
+                        "surface-variant": "#26392f",
+                        "tertiary-container": "#004c57",
+                        "on-secondary": "#003827",
+                        "tertiary": "#2fd9f4",
+                        "primary-fixed": "#b0f0d6",
+                        "surface-bright": "#2a3d34",
+                        "on-primary": "#003829",
+                        "secondary-fixed-dim": "#8bd6b4",
+                        "on-tertiary-fixed": "#001f25",
+                        "surface-container-low": "#0c1f17",
+                        "on-surface-variant": "#bfc9c3",
+                        "primary": "#95d3ba",
+                        "background": "#04170f",
+                        "surface-container": "#10231b",
+                        "on-error-container": "#ffdad6",
+                        "surface-tint": "#95d3ba",
+                        "on-tertiary-container": "#00c3dd",
+                        "on-background": "#d1e8da",
+                        "primary-fixed-dim": "#95d3ba",
+                        "on-secondary-container": "#87d2b0",
+                        "on-secondary-fixed-variant": "#00513a",
+                        "surface": "#04170f",
+                        "on-primary-fixed-variant": "#0b513d",
+                        "surface-container-lowest": "#01110a",
+                        "inverse-primary": "#2b6954",
+                        "error": "#ffb4ab",
+                        "primary-container": "#064e3b",
+                        "secondary-fixed": "#a6f2cf",
+                        "outline-variant": "#404944",
+                        "on-tertiary": "#00363e",
+                        "secondary-container": "#005c42",
+                        "tertiary-fixed": "#a2eeff",
+                        "error-container": "#93000a",
+                        "surface-dim": "#04170f",
+                        "surface-container-highest": "#26392f",
+                        "on-primary-container": "#80bea6",
+                        "tertiary-fixed-dim": "#2fd9f4",
+                        "secondary": "#8bd6b4",
+                        "inverse-surface": "#d1e8da",
+                        "outline": "#89938d",
+                        "inverse-on-surface": "#21342b",
+                        "on-surface": "#d1e8da",
+                        "on-primary-fixed": "#002117",
+                        "surface-container-high": "#1b2e25",
+                        "on-tertiary-fixed-variant": "#004e5a",
+                        "on-error": "#690005"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "section-gap": "80px",
+                        "gutter": "24px",
+                        "base": "8px",
+                        "container-padding": "32px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter", "sans-serif"],
+                        "label-md": ["Inter", "sans-serif"],
+                        "headline-lg-mobile": ["Plus Jakarta Sans", "sans-serif"],
+                        "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "display": ["Plus Jakarta Sans", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "headline-lg": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.08em", "fontWeight": "500"}],
+                        "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "display": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #04170f;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(149, 211, 186, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(47, 217, 244, 0.05) 0%, transparent 40%);
+            color: #d1e8da;
+            min-height: 100vh;
+        }
+
+        button, input, select, textarea {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(15, 42, 32, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(167, 243, 208, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: scale(1.02);
+            border-color: rgba(167, 243, 208, 0.4);
+            box-shadow: 0 0 20px rgba(149, 211, 186, 0.15);
+        }
+
+        .glow-accent {
+            text-shadow: 0 0 10px rgba(149, 211, 186, 0.6);
+        }
+
+        .ai-pulse {
+            animation: pulse-glow 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { border-color: rgba(47, 217, 244, 0.2); box-shadow: 0 0 15px rgba(47, 217, 244, 0.1); }
+            50% { border-color: rgba(47, 217, 244, 0.5); box-shadow: 0 0 25px rgba(47, 217, 244, 0.2); }
+        }
+
+        .progress-ring__circle {
+            transition: stroke-dashoffset 1s ease-in-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(149, 211, 186, 0.2);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-body-md selection:bg-primary/30">
+<!-- Cinematic Preloader -->
+<div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
+    <div style="text-align: center;">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.5rem; font-weight: 800; color: #95d3ba; letter-spacing: -0.03em; display: block; text-shadow: 0 0 15px rgba(149, 211, 186, 0.4); margin-bottom: 1rem; animation: pulse 1.5s infinite ease-in-out;">Carboniq</span>
+        <div style="font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #89938d; text-transform: uppercase; letter-spacing: 0.2em; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+            Loading Intelligence
+            <span style="display: inline-block; width: 4px; height: 4px; background: #2fd9f4; border-radius: 50%; animation: blink 1.4s infinite;"></span>
+        </div>
+    </div>
+</div>
+<style>
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.02); opacity: 1; filter: drop-shadow(0 0 20px rgba(149, 211, 186, 0.6)); }
+}
+@keyframes blink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const preloader = document.getElementById('carboniq-preloader');
+    const appContent = document.getElementById('app-content');
+    if (preloader) {
+        setTimeout(() => {
+            preloader.style.opacity = '0';
+            if (appContent) {
+                appContent.style.opacity = '1';
+            }
+            setTimeout(() => preloader.remove(), 500);
+        }, 1200);
+    }
+});
+</script>
+<div id="app-content" style="opacity: 0; transition: opacity 0.8s ease-in-out;">
+<!-- Top Navigation Bar -->
+<nav class="sticky top-4 z-50 flex justify-between items-center px-8 w-[95%] mx-auto bg-surface-container/60 backdrop-blur-xl rounded-full mt-4 border border-white/15 shadow-xl h-16">
+<div class="flex items-center gap-2">
+<span class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Carboniq</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="index.html">Home</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="calculator.html">Calculator</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1 glow-accent" href="dashboard.html">Dashboard</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="assistant.html">AI Assistant</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="challenges.html">Challenges</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="analytics.html">Analytics</a>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full font-label-md text-label-md hover:scale-105 active:scale-95 transition-all duration-300 shadow-lg shadow-primary/20">
+            Sign In
+        </button>
+</nav>
+<main class="max-w-7xl mx-auto px-container-padding pt-12 pb-24">
+<!-- Welcome Header -->
+<header class="mb-12">
+<h1 class="font-headline-lg text-headline-lg text-on-background mb-2">Digital Stewardship <span class="text-primary">Overview</span></h1>
+<p class="text-on-surface-variant text-body-lg">Optimizing your global footprint with Carboniq Intelligence.</p>
+</header>
+<!-- Overview Bar -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter mb-12">
+<!-- Eco Score -->
+<div class="glass-card p-6 flex items-center justify-between">
+<div>
+<p class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-1">Eco Score</p>
+<h3 id="eco-score-val" class="text-headline-md font-headline-md text-primary">84/100</h3>
+</div>
+<div class="relative w-16 h-16">
+<svg class="w-full h-full" viewbox="0 0 100 100">
+<circle class="text-surface-variant" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary progress-ring__circle" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="40.2" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+</div>
+</div>
+<!-- CO2 Offset -->
+<div class="glass-card p-6">
+<p class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-1">Monthly CO2 Offset</p>
+<div class="flex items-end gap-2">
+<h3 id="co2-offset-val" class="text-headline-md font-headline-md text-secondary">-240 kg</h3>
+<span class="material-symbols-outlined text-secondary mb-1" style="font-variation-settings: 'FILL' 1;">arrow_downward</span>
+</div>
+</div>
+<!-- Active Streak -->
+<div class="glass-card p-6">
+<p class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-1">Active Streak</p>
+<div class="flex items-center gap-3">
+<h3 id="active-streak-val" class="text-headline-md font-headline-md text-tertiary">18 Days</h3>
+<span class="material-symbols-outlined text-orange-400 drop-shadow-[0_0_8px_rgba(251,146,60,0.6)]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+</div>
+<!-- Trees Planted -->
+<div class="glass-card p-6">
+<p class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-1">Impact Units</p>
+<div class="flex items-center gap-3">
+<h3 id="trees-planted-val" class="text-headline-md font-headline-md text-primary">12 Trees</h3>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">eco</span>
+</div>
+</div>
+</section>
+<!-- Main Dashboard Content -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left: Carbon Emission Trend -->
+<div class="lg:col-span-8 flex flex-col gap-gutter">
+<section class="glass-card p-8 flex-1 relative overflow-hidden">
+<div class="flex justify-between items-center mb-8 relative z-10">
+<div>
+<h2 class="text-headline-md font-headline-md">Carbon Emission Trend</h2>
+<p class="text-label-md text-on-surface-variant">Real-time footprint tracking</p>
+</div>
+<div class="flex bg-surface-container-low rounded-full p-1 border border-outline-variant/30">
+<button class="px-4 py-1 rounded-full text-label-sm text-on-surface-variant hover:text-primary transition-colors">Week</button>
+<button class="px-4 py-1 rounded-full text-label-sm bg-primary/20 text-primary font-bold">Month</button>
+<button class="px-4 py-1 rounded-full text-label-sm text-on-surface-variant hover:text-primary transition-colors">Year</button>
+</div>
+</div>
+<!-- Chart Placeholder with CSS/SVG -->
+<div class="h-64 w-full relative group">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 800 200">
+<defs>
+<lineargradient id="areaGradient" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:rgba(47, 217, 244, 0.4); stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:rgba(47, 217, 244, 0); stop-opacity:1"></stop>
+</lineargradient>
+</defs>
+<!-- Grid Lines -->
+<line stroke="rgba(255,255,255,0.05)" stroke-width="1" x1="0" x2="800" y1="50" y2="50"></line>
+<line stroke="rgba(255,255,255,0.05)" stroke-width="1" x1="0" x2="800" y1="100" y2="100"></line>
+<line stroke="rgba(255,255,255,0.05)" stroke-width="1" x1="0" x2="800" y1="150" y2="150"></line>
+<!-- Area Fill -->
+<path d="M0,180 L100,140 L200,160 L300,100 L400,120 L500,60 L600,80 L700,40 L800,60 L800,200 L0,200 Z" fill="url(#areaGradient)"></path>
+<!-- Line Path -->
+<path class="drop-shadow-[0_0_8px_rgba(47,217,244,0.6)]" d="M0,180 L100,140 L200,160 L300,100 L400,120 L500,60 L600,80 L700,40 L800,60" fill="none" stroke="#2fd9f4" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+</svg>
+<!-- Hover Interaction Point -->
+<div class="absolute left-[700px] top-[40px] -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
+<div class="w-3 h-3 bg-tertiary rounded-full shadow-[0_0_10px_#2fd9f4]"></div>
+<div class="absolute top-[-45px] left-1/2 -translate-x-1/2 glass-card px-3 py-1 text-label-sm whitespace-nowrap">
+                                42kg CO2
+                            </div>
+</div>
+</div>
+<div class="grid grid-cols-8 mt-4">
+<span class="text-label-sm text-outline">01 Sep</span>
+<span class="text-label-sm text-outline">05 Sep</span>
+<span class="text-label-sm text-outline">10 Sep</span>
+<span class="text-label-sm text-outline">15 Sep</span>
+<span class="text-label-sm text-outline">20 Sep</span>
+<span class="text-label-sm text-outline">25 Sep</span>
+<span class="text-label-sm text-outline">30 Sep</span>
+<span class="text-label-sm text-outline text-right">Today</span>
+</div>
+</section>
+<div class="grid grid-cols-2 gap-gutter">
+<div class="glass-card p-6 overflow-hidden relative group">
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<h4 class="text-label-md font-bold mb-4 uppercase tracking-tighter text-primary">Resource Efficiency</h4>
+<div class="flex items-center gap-4">
+<div class="p-3 bg-primary/10 rounded-xl">
+<span class="material-symbols-outlined text-primary">bolt</span>
+</div>
+<div>
+<p class="text-body-md font-semibold">Energy Usage</p>
+<p id="energy-usage-val" class="text-label-sm text-on-surface-variant">420 kWh this month</p>
+</div>
+</div>
+</div>
+<div class="glass-card p-6 overflow-hidden relative group">
+<div class="absolute inset-0 bg-gradient-to-r from-tertiary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<h4 class="text-label-md font-bold mb-4 uppercase tracking-tighter text-tertiary">Water Conservation</h4>
+<div class="flex items-center gap-4">
+<div class="p-3 bg-tertiary/10 rounded-xl">
+<span class="material-symbols-outlined text-tertiary">water_drop</span>
+</div>
+<div>
+<p class="text-body-md font-semibold">Consumption</p>
+<p id="water-usage-val" class="text-label-sm text-on-surface-variant">1,200L Total</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Insights & AI -->
+<div class="lg:col-span-4 flex flex-col gap-gutter">
+<!-- Daily Checklist -->
+<div class="glass-card p-6">
+<h2 class="text-headline-md font-headline-md mb-6">Daily Checklist</h2>
+<ul id="daily-checklist-container" class="space-y-4">
+    <!-- Rendered dynamically from database -->
+</ul>
+<button onclick="window.location.href='challenges.html'" class="w-full mt-6 py-3 rounded-xl bg-surface-container-highest border border-outline-variant/30 text-label-md font-bold hover:bg-surface-variant transition-colors">
+                        View All Tasks
+                    </button>
+</div>
+<!-- AI Assistant Alert -->
+<div class="glass-card p-6 ai-pulse border-2 border-tertiary/20">
+<div class="flex items-start gap-4">
+<div class="p-2 bg-tertiary/20 rounded-lg shrink-0">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<div>
+<h3 class="font-bold text-tertiary mb-2 text-label-md uppercase tracking-widest">AI Intelligence</h3>
+<p class="text-body-md leading-relaxed text-on-background">
+                                "Your travel emissions are down <span class="text-tertiary font-bold">15%</span> this week! Consider walking for trips under 1 mile for an extra eco-boost."
+                            </p>
+</div>
+</div>
+<div class="mt-4 pt-4 border-t border-tertiary/10 flex justify-end">
+<button class="text-tertiary text-label-sm font-bold flex items-center gap-2 hover:translate-x-1 transition-transform">
+                            Full Analysis <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Quick Impact Stats -->
+<div class="glass-card p-6 overflow-hidden">
+<h2 class="text-label-md font-bold mb-4 uppercase text-on-surface-variant">Global Community</h2>
+<div class="space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full border border-primary/20 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A high-end professional portrait of a woman in a minimalist architectural setting, illuminated by soft cinematic teal and green ambient lighting that reflects a sophisticated corporate environmentalist aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkeDRhd5Zo0X6oPuWxk17sNTgjU1vWXD9ulVHECKq8XKAQYuT_uKHlsyutcpcBS2BNCBw1AdMzkJGttHJqw7NS-pf6nuHrGQoCJgBUXv7ggmlqhlSzE-K-rTjj2Vx9czQmBMvL6Vn5vqMcQyC0JIqFusho0bJswmS6eTGJZHBr7Ur4pLN-kKNyGmRzEcyDecN7gXLK7wrk9J27ML7Lzt43xdPTaAE1oGSx80wTcauExeGtflJfd8PEmQ_Hw11xx_sg8mq29gDQyYA"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-end mb-1">
+<p class="text-label-sm font-bold">Sarah Jenkins</p>
+<p class="text-[10px] text-primary">Top 1% Global</p>
+</div>
+<div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-[92%] rounded-full"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-3 opacity-60">
+<div class="w-10 h-10 rounded-full border border-white/10 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a man with a focused expression, set against a dark, tech-inspired background with subtle hints of glowing green energy patterns, evoking a futuristic and intelligent mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwRxJTrGiFwerOFRy2Un6QT976eO7my0zHfQkofT8anzq28lTOzXWxxE8jRCYMMtasKbgS6zw8PULCk-vtOH_jO21tYh0mvA9Qt4Yiu7cqwMJAdhCrHlbGPUrOTsmwMaBjSCMxRik1P1IuZNAvkQgN2nAj-iBrs9ZaFwW67pGDaFRWJ-uspRhql3o7lp3AMB7vKu16zLZBhxduCZwLLBJw_QDJiaZiuQzzH4UCtdTFKt2cFACaxDDN4zCW_cK9iHoPD6y95qkFQ3k"/>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-end mb-1">
+<p class="text-label-sm font-bold">Marcus Chen</p>
+<p class="text-[10px] text-outline">Top 5% Global</p>
+</div>
+<div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+<div class="bg-outline h-full w-[85%] rounded-full"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full px-container-padding grid grid-cols-1 md:grid-cols-4 gap-gutter bg-surface-container-lowest pt-20 pb-12 border-t border-outline-variant/20">
+<div class="flex flex-col gap-4">
+<span class="text-headline-sm font-headline-sm text-primary font-bold">Carboniq</span>
+<p class="text-body-sm text-on-surface-variant max-w-xs">
+                Empowering individuals and enterprises to reach net-zero through advanced data intelligence and cinematic experiences.
+            </p>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-secondary mb-6">Company</h4>
+<ul class="flex flex-col gap-3">
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">About Us</a></li>
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Sustainability Report</a></li>
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Careers</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-secondary mb-6">Resources</h4>
+<ul class="flex flex-col gap-3">
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Help Center</a></li>
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">API Documentation</a></li>
+<li><a class="text-body-sm text-on-surface-variant hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Carbon Calculators</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-label-md font-label-md text-secondary mb-6">Social</h4>
+<div class="flex gap-4">
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-body-md">public</span>
+</a>
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-body-md">share</span>
+</a>
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined text-body-md">verified_user</span>
+</a>
+</div>
+<p class="text-body-sm text-on-surface-variant mt-8 opacity-60">
+                © 2024 Carboniq. Advancing digital environmental stewardship.
+            </p>
+</div>
+</footer>
+</div>
+<script>
+        // Micro-interactions for Dashboard
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        // Dynamic Loading and Database Sync
+        async function loadDashboard() {
+            const auth = window.carboniqAuth;
+            const user = await auth.getCurrentUser();
+            if (!user) return;
+
+            let profile = {};
+            let habits = {};
+
+            try {
+                if (auth.isMockMode) {
+                    // Load from local store or defaults
+                    try {
+                        const savedProfile = localStorage.getItem("carboniq_mock_profile");
+                        if (savedProfile) {
+                            auth.mockStore.profile = JSON.parse(savedProfile);
+                        }
+                    } catch (e) {
+                        console.warn("Carboniq: Failed to parse saved mock profile.", e);
+                    }
+                    profile = auth.mockStore.profile;
+
+                    try {
+                        const savedHabits = localStorage.getItem("carboniq_mock_habits");
+                        if (savedHabits) {
+                            auth.mockStore.habits = JSON.parse(savedHabits);
+                        }
+                    } catch (e) {
+                        console.warn("Carboniq: Failed to parse saved mock habits.", e);
+                    }
+                    habits = auth.mockStore.habits;
+                } else {
+                    // Fetch real profile from Supabase
+                    const { data: profileData, error: profileErr } = await auth.supabase
+                        .from('profiles')
+                        .select('*')
+                        .eq('id', user.id)
+                        .single();
+                    if (profileErr) throw profileErr;
+                    profile = profileData;
+
+                    // Fetch today's habits
+                    const { data: habitsData, error: habitsErr } = await auth.supabase
+                        .from('daily_habits')
+                        .select('*')
+                        .eq('user_id', user.id)
+                        .eq('date', new Date().toISOString().split('T')[0])
+                        .maybeSingle();
+
+                    if (habitsErr) throw habitsErr;
+                    
+                    if (!habitsData) {
+                        // Create default row for today
+                        const { data: newHabits, error: insertErr } = await auth.supabase
+                            .from('daily_habits')
+                            .insert({
+                                user_id: user.id,
+                                recycle_paper: false,
+                                public_transit: false,
+                                standby_devices: false,
+                                veggie_meal: false
+                            })
+                            .select()
+                            .single();
+                        if (insertErr) throw insertErr;
+                        habits = newHabits;
+                    } else {
+                        habits = habitsData;
+                    }
+                }
+
+                // Update Overview Cards
+                document.getElementById('eco-score-val').innerText = `${profile.eco_score}/100`;
+                document.getElementById('co2-offset-val').innerText = `${profile.co2_offset} kg`;
+                document.getElementById('active-streak-val').innerText = `${profile.active_streak} Days`;
+                document.getElementById('trees-planted-val').innerText = `${profile.trees_planted} Trees`;
+
+                // Update Energy & Water conservation
+                document.getElementById('energy-usage-val').innerText = `${profile.energy_usage} kWh this month`;
+                document.getElementById('water-usage-val').innerText = `${profile.water_usage.toLocaleString()}L Total`;
+
+                // Update Circular progress ring
+                const circle = document.querySelector('.progress-ring__circle');
+                if (circle) {
+                    const circumference = 2 * Math.PI * 40; // 251.2
+                    const offset = circumference - (profile.eco_score / 100 * circumference);
+                    circle.style.strokeDashoffset = offset;
+                }
+
+                // Render Checklist Tasks
+                renderChecklist(habits, profile);
+
+            } catch (err) {
+                console.error("Error loading dashboard data:", err);
+            }
+        }
+
+        const taskDefinitions = [
+            { key: 'recycle_paper', label: 'Recycled paper', points: 5 },
+            { key: 'public_transit', label: 'Public transit', points: 15 },
+            { key: 'standby_devices', label: 'Standby devices', points: 10 },
+            { key: 'veggie_meal', label: 'Veggie meal', points: 12 }
+        ];
+
+        function renderChecklist(habits, profile) {
+            const container = document.getElementById('daily-checklist-container');
+            container.innerHTML = '';
+
+            taskDefinitions.forEach(task => {
+                const isChecked = habits[task.key];
+                const itemHtml = `
+                    <li class="flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer ${
+                        isChecked 
+                        ? 'bg-surface-container-low border-white/5 opacity-80' 
+                        : 'bg-white/5 border-white/10 hover:bg-white/10'
+                    }" onclick="toggleHabit('${task.key}', ${isChecked})">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined transition-colors ${isChecked ? 'text-primary' : 'text-outline'}" style="font-variation-settings: 'FILL' ${isChecked ? 1 : 0};">
+                                ${isChecked ? 'check_circle' : 'radio_button_unchecked'}
+                            </span>
+                            <span class="text-body-md ${isChecked ? 'line-through text-on-surface-variant' : ''}">
+                                ${task.label}
+                            </span>
+                        </div>
+                        <span class="text-label-sm ${isChecked ? 'text-primary' : 'text-outline'}">
+                            ${isChecked ? `+${task.points} pts` : 'Pending'}
+                        </span>
+                    </li>
+                `;
+                container.insertAdjacentHTML('beforeend', itemHtml);
+            });
+        }
+
+        async function toggleHabit(key, currentValue) {
+            const auth = window.carboniqAuth;
+            const user = await auth.getCurrentUser();
+            if (!user) return;
+
+            const newValue = !currentValue;
+            
+            try {
+                if (auth.isMockMode) {
+                    auth.mockStore.habits[key] = newValue;
+                    localStorage.setItem("carboniq_mock_habits", JSON.stringify(auth.mockStore.habits));
+                    
+                    // Increment profile streak / points if newly checked
+                    if (newValue) {
+                        auth.mockStore.profile.eco_score = Math.min(100, auth.mockStore.profile.eco_score + 2);
+                        auth.mockStore.profile.active_streak += 1;
+                    } else {
+                        auth.mockStore.profile.eco_score = Math.max(0, auth.mockStore.profile.eco_score - 2);
+                        auth.mockStore.profile.active_streak = Math.max(0, auth.mockStore.profile.active_streak - 1);
+                    }
+                    localStorage.setItem("carboniq_mock_profile", JSON.stringify(auth.mockStore.profile));
+                } else {
+                    // Update in Supabase
+                    try {
+                        const { error: habitErr } = await auth.supabase
+                            .from('daily_habits')
+                            .update({ [key]: newValue })
+                            .eq('user_id', user.id)
+                            .eq('date', new Date().toISOString().split('T')[0]);
+                        if (habitErr) throw habitErr;
+
+                        // Fetch current profile points to update
+                        const { data: profile } = await auth.supabase.from('profiles').select('eco_score, active_streak').eq('id', user.id).single();
+                        let newScore = profile.eco_score;
+                        let newStreak = profile.active_streak;
+                        
+                        if (newValue) {
+                            newScore = Math.min(100, newScore + 2);
+                            newStreak += 1;
+                        } else {
+                            newScore = Math.max(0, newScore - 2);
+                            newStreak = Math.max(0, newStreak - 1);
+                        }
+
+                        await auth.supabase
+                            .from('profiles')
+                            .update({ eco_score: newScore, active_streak: newStreak })
+                            .eq('id', user.id);
+                    } catch (supabaseError) {
+                        console.warn("Carboniq: Supabase write failed during habit toggle. Falling back to local storage.", supabaseError);
+                        auth.isMockMode = true; // Fallback to mock mode dynamically
+                        
+                        // Execute local fallback logic
+                        auth.mockStore.habits[key] = newValue;
+                        localStorage.setItem("carboniq_mock_habits", JSON.stringify(auth.mockStore.habits));
+                        if (newValue) {
+                            auth.mockStore.profile.eco_score = Math.min(100, auth.mockStore.profile.eco_score + 2);
+                            auth.mockStore.profile.active_streak += 1;
+                        } else {
+                            auth.mockStore.profile.eco_score = Math.max(0, auth.mockStore.profile.eco_score - 2);
+                            auth.mockStore.profile.active_streak = Math.max(0, auth.mockStore.profile.active_streak - 1);
+                        }
+                        localStorage.setItem("carboniq_mock_profile", JSON.stringify(auth.mockStore.profile));
+                    }
+                }
+                loadDashboard();
+            } catch (err) {
+                console.error("Error toggling habit:", err);
+            }
+        }
+
+        // Initialize and Enforce Authentication
+        document.addEventListener('DOMContentLoaded', async () => {
+            const authorized = await window.carboniqAuth.enforceAuth("Sign in to view your sustainability metrics and active streaks.");
+            if (authorized) {
+                loadDashboard();
+            }
+        });
+    </script>
+</body></html>

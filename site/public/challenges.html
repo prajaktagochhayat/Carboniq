@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Carboniq | Challenges &amp; Leaderboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<link href="auth-modal.css" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "primary-container": "#064e3b",
+                "surface-container-high": "#1b2e25",
+                "surface-bright": "#2a3d34",
+                "surface-container": "#10231b",
+                "on-primary-fixed": "#002117",
+                "tertiary": "#2fd9f4",
+                "on-secondary-container": "#87d2b0",
+                "on-tertiary-fixed-variant": "#004e5a",
+                "secondary": "#8bd6b4",
+                "surface": "#04170f",
+                "on-tertiary-fixed": "#001f25",
+                "on-error-container": "#ffdad6",
+                "tertiary-container": "#004c57",
+                "surface-container-highest": "#26392f",
+                "secondary-container": "#005c42",
+                "on-secondary-fixed": "#002115",
+                "error-container": "#93000a",
+                "on-background": "#d1e8da",
+                "inverse-surface": "#d1e8da",
+                "error": "#ffb4ab",
+                "surface-tint": "#95d3ba",
+                "surface-dim": "#04170f",
+                "on-tertiary": "#00363e",
+                "on-surface": "#d1e8da",
+                "outline": "#89938d",
+                "on-surface-variant": "#bfc9c3",
+                "surface-container-lowest": "#01110a",
+                "on-primary-fixed-variant": "#0b513d",
+                "secondary-fixed": "#a6f2cf",
+                "tertiary-fixed-dim": "#2fd9f4",
+                "on-primary-container": "#80bea6",
+                "on-error": "#690005",
+                "primary": "#95d3ba",
+                "on-secondary": "#003827",
+                "background": "#04170f",
+                "on-secondary-fixed-variant": "#00513a",
+                "inverse-on-surface": "#21342b",
+                "primary-fixed": "#b0f0d6",
+                "on-primary": "#003829",
+                "secondary-fixed-dim": "#8bd6b4",
+                "primary-fixed-dim": "#95d3ba",
+                "surface-container-low": "#0c1f17",
+                "on-tertiary-container": "#00c3dd",
+                "outline-variant": "#404944",
+                "surface-variant": "#26392f",
+                "inverse-primary": "#2b6954",
+                "tertiary-fixed": "#a2eeff"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "base": "8px",
+                "section-gap": "80px",
+                "container-padding": "32px",
+                "gutter": "24px"
+            },
+            "fontFamily": {
+                "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+                "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+                "label-sm": ["Inter", "sans-serif"],
+                "body-md": ["Inter", "sans-serif"],
+                "display": ["Plus Jakarta Sans", "sans-serif"],
+                "label-md": ["Inter", "sans-serif"],
+                "body-lg": ["Inter", "sans-serif"],
+                "poppins": ["Poppins", "sans-serif"]
+            },
+            "fontSize": {
+                "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                "label-sm": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.08em", "fontWeight": "500"}],
+                "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                "display": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body {
+            background-color: #04170f;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(149, 211, 186, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(47, 217, 244, 0.05) 0%, transparent 50%);
+            color: #d1e8da;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(15, 42, 32, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(167, 243, 208, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(167, 243, 208, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .glow-accent {
+            filter: drop-shadow(0 0 15px rgba(34, 197, 94, 0.4));
+        }
+
+        .glow-cyan {
+            filter: drop-shadow(0 0 15px rgba(47, 217, 244, 0.4));
+        }
+
+        .text-gradient-mint {
+            background: linear-gradient(135deg, #95d3ba 0%, #2fd9f4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .progress-bar-glow {
+            box-shadow: 0 0 8px rgba(149, 211, 186, 0.6);
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .animate-pulse-soft {
+            animation: pulse-soft 3s infinite ease-in-out;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="font-body-md selection:bg-primary selection:text-on-primary">
+<!-- Cinematic Preloader -->
+<div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
+    <div style="text-align: center;">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.5rem; font-weight: 800; color: #95d3ba; letter-spacing: -0.03em; display: block; text-shadow: 0 0 15px rgba(149, 211, 186, 0.4); margin-bottom: 1rem; animation: pulse 1.5s infinite ease-in-out;">Carboniq</span>
+        <div style="font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #89938d; text-transform: uppercase; letter-spacing: 0.2em; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+            Loading Intelligence
+            <span style="display: inline-block; width: 4px; height: 4px; background: #2fd9f4; border-radius: 50%; animation: blink 1.4s infinite;"></span>
+        </div>
+    </div>
+</div>
+<style>
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.02); opacity: 1; filter: drop-shadow(0 0 20px rgba(149, 211, 186, 0.6)); }
+}
+@keyframes blink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const preloader = document.getElementById('carboniq-preloader');
+    const appContent = document.getElementById('app-content');
+    if (preloader) {
+        setTimeout(() => {
+            preloader.style.opacity = '0';
+            if (appContent) {
+                appContent.style.opacity = '1';
+            }
+            setTimeout(() => preloader.remove(), 500);
+        }, 1200);
+    }
+});
+</script>
+<div id="app-content" style="opacity: 0; transition: opacity 0.8s ease-in-out;">
+<!-- Top Navigation Bar -->
+<nav class="sticky top-4 z-50 flex justify-between items-center px-8 w-[95%] mx-auto bg-surface-container/60 backdrop-blur-xl rounded-full mt-4 border border-white/15 shadow-xl shadow-[0_0_15px_rgba(149,211,186,0.1)]">
+<div class="flex items-center gap-2">
+<span class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Carboniq</span>
+</div>
+<div class="hidden md:flex gap-8">
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="index.html">Home</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="calculator.html">Calculator</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="dashboard.html">Dashboard</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="assistant.html">AI Assistant</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1 glow-accent" href="challenges.html">Challenges</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="analytics.html">Analytics</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full font-label-md text-label-md hover:scale-105 active:scale-95 transition-all duration-300">Sign In</button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="max-w-7xl mx-auto px-container-padding py-section-gap grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Column: Challenges & Community Goals -->
+<div class="lg:col-span-7 space-y-gutter">
+<!-- Hero Header Section -->
+<div class="mb-8">
+<h1 class="font-poppins text-display text-gradient-mint mb-2">Impact Arena</h1>
+<p class="text-body-lg text-on-surface-variant max-w-xl">Gamify your sustainability journey. Complete challenges, earn badges, and climb the global ranks of carbon stewardship.</p>
+</div>
+<!-- Community Tree Milestone -->
+<section class="glass-card p-8 rounded-3xl relative overflow-hidden">
+<div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
+<span class="material-symbols-outlined text-[200px]" style="font-variation-settings: 'FILL' 1;">park</span>
+</div>
+<div class="flex items-center justify-between mb-6">
+<div>
+<h3 class="font-poppins text-headline-md text-primary">Community Reforestation</h3>
+<p class="text-body-md text-on-surface-variant">Collective Impact Milestone</p>
+</div>
+<div class="text-right">
+<span class="text-display block text-primary leading-none">8,421</span>
+<span class="text-label-md uppercase tracking-widest text-on-surface-variant">Trees Planted</span>
+</div>
+</div>
+<div class="relative h-4 bg-surface-container-highest rounded-full overflow-hidden mb-4">
+<div class="absolute left-0 top-0 h-full bg-gradient-to-r from-secondary to-tertiary w-[84.2%] progress-bar-glow rounded-full"></div>
+</div>
+<div class="flex justify-between text-label-md">
+<span class="text-secondary font-bold">84% Complete</span>
+<span class="text-on-surface-variant">Target: 10,000 Trees</span>
+</div>
+</section>
+<!-- Active Challenges Panel -->
+<section>
+<div class="flex items-center justify-between mb-6">
+<h2 class="font-poppins text-headline-md">Active Challenges</h2>
+<button class="text-tertiary flex items-center gap-1 hover:underline">
+                        Explore All <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+<div class="space-y-4">
+<!-- Challenge Item 1 -->
+<div class="glass-card p-6 rounded-2xl flex items-center gap-6 group">
+<div class="w-16 h-16 rounded-xl bg-primary-container flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl">directions_bike</span>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between mb-2">
+<h4 class="font-headline-md text-body-lg">Commute Green</h4>
+<span class="text-secondary font-bold">4/5 Days</span>
+</div>
+<div class="h-2 bg-surface-container-highest rounded-full">
+<div class="h-full bg-secondary rounded-full w-[80%]"></div>
+</div>
+</div>
+</div>
+<!-- Challenge Item 2 -->
+<div class="glass-card p-6 rounded-2xl flex items-center gap-6 group">
+<div class="w-16 h-16 rounded-xl bg-tertiary-container flex items-center justify-center text-tertiary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl">restaurant</span>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between mb-2">
+<h4 class="font-headline-md text-body-lg">Meatless Week</h4>
+<span class="text-tertiary font-bold">3/7 Days</span>
+</div>
+<div class="h-2 bg-surface-container-highest rounded-full">
+<div class="h-full bg-tertiary rounded-full w-[43%]"></div>
+</div>
+</div>
+</div>
+<!-- Challenge Item 3 -->
+<div class="glass-card p-6 rounded-2xl flex items-center gap-6 group">
+<div class="w-16 h-16 rounded-xl bg-surface-container-highest flex items-center justify-center text-on-secondary-container group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl">bolt</span>
+</div>
+<div class="flex-grow">
+<div class="flex justify-between mb-2">
+<h4 class="font-headline-md text-body-lg">Vampire Power Cut</h4>
+<span class="text-secondary font-bold">6/7 Days</span>
+</div>
+<div class="h-2 bg-surface-container-highest rounded-full">
+<div class="h-full bg-secondary rounded-full w-[86%]"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Leaderboard & Badges -->
+<div class="lg:col-span-5 space-y-gutter">
+<!-- Global Leaderboard -->
+<section class="glass-card rounded-3xl overflow-hidden border-primary/20">
+<div class="p-8 pb-4 border-b border-white/5 bg-white/5">
+<h3 class="font-poppins text-headline-md text-primary">Global Leaders</h3>
+<p class="text-body-md text-on-surface-variant">Top contributors this cycle</p>
+</div>
+<div class="p-6 space-y-4">
+    <div id="leaderboard-container" class="space-y-4">
+        <!-- Top 3 rankings loaded dynamically -->
+    </div>
+    <div id="extra-leaderboard-ranks" style="display: none;" class="space-y-4 pt-4">
+        <!-- Ranks 4+ loaded dynamically -->
+    </div>
+</div>
+<div class="p-6 pt-0">
+<button id="view-standings-btn" class="w-full py-4 glass-card rounded-2xl font-label-md text-label-md hover:bg-white/10 flex justify-center items-center gap-2">
+                        View Full Standings <span class="material-symbols-outlined">expand_more</span>
+</button>
+</div>
+</section>
+<!-- Badges Showcase -->
+<section class="glass-card p-8 rounded-3xl">
+<div class="flex items-center justify-between mb-8">
+<h3 class="font-poppins text-headline-md text-primary">Eco-Badges</h3>
+<span class="text-label-md text-on-surface-variant">12 / 48 Earned</span>
+</div>
+<div class="grid grid-cols-3 gap-4">
+<!-- Earned Badge 1 -->
+<div class="aspect-square rounded-2xl bg-primary-container/20 border border-primary/30 flex flex-col items-center justify-center gap-2 glow-accent group transition-all">
+<span class="material-symbols-outlined text-4xl text-primary animate-pulse-soft" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span class="text-[10px] font-bold text-primary uppercase text-center px-2">Carbon Cutter</span>
+</div>
+<!-- Earned Badge 2 -->
+<div class="aspect-square rounded-2xl bg-tertiary-container/20 border border-tertiary/30 flex flex-col items-center justify-center gap-2 glow-cyan group transition-all">
+<span class="material-symbols-outlined text-4xl text-tertiary" style="font-variation-settings: 'FILL' 1;">wb_sunny</span>
+<span class="text-[10px] font-bold text-tertiary uppercase text-center px-2">Solar Savior</span>
+</div>
+<!-- Earned Badge 3 -->
+<div class="aspect-square rounded-2xl bg-primary-container/20 border border-primary/30 flex flex-col items-center justify-center gap-2 glow-accent transition-all">
+<span class="material-symbols-outlined text-4xl text-primary" style="font-variation-settings: 'FILL' 1;">water_drop</span>
+<span class="text-[10px] font-bold text-primary uppercase text-center px-2">Water Wise</span>
+</div>
+<!-- Locked Badge -->
+<div class="aspect-square rounded-2xl bg-white/5 border border-white/5 flex flex-col items-center justify-center gap-2 opacity-40 grayscale">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant">forest</span>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase text-center px-2">Forest Friend</span>
+</div>
+<!-- Locked Badge -->
+<div class="aspect-square rounded-2xl bg-white/5 border border-white/5 flex flex-col items-center justify-center gap-2 opacity-40 grayscale">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant">cycle</span>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase text-center px-2">Cycle Master</span>
+</div>
+<!-- Locked Badge -->
+<div class="aspect-square rounded-2xl bg-white/5 border border-white/5 flex flex-col items-center justify-center gap-2 opacity-40 grayscale">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant">wind_power</span>
+<span class="text-[10px] font-bold text-on-surface-variant uppercase text-center px-2">Wind Walker</span>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Visual Atmosphere: Ambient Glows -->
+<div class="fixed top-0 left-0 w-full h-full pointer-events-none -z-10 overflow-hidden">
+<div class="absolute top-[10%] left-[20%] w-[500px] h-[500px] bg-primary/5 blur-[120px] rounded-full"></div>
+<div class="absolute bottom-[20%] right-[10%] w-[600px] h-[600px] bg-tertiary/5 blur-[150px] rounded-full"></div>
+</div>
+<!-- Footer -->
+<footer class="w-full px-container-padding bg-surface-container-lowest border-t border-outline-variant/20 pt-section-gap pb-container-padding">
+<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-gutter">
+<div class="col-span-1 md:col-span-1">
+<span class="text-headline-sm font-headline-sm text-primary block mb-4">Carboniq</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant">© 2024 Carboniq. Advancing digital environmental stewardship.</p>
+</div>
+<div class="space-y-4">
+<h4 class="text-label-md font-label-md text-secondary uppercase tracking-widest">Company</h4>
+<ul class="space-y-2 text-body-sm text-on-surface-variant">
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">About Us</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Sustainability Report</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Careers</a></li>
+</ul>
+</div>
+<div class="space-y-4">
+<h4 class="text-label-md font-label-md text-secondary uppercase tracking-widest">Resources</h4>
+<ul class="space-y-2 text-body-sm text-on-surface-variant">
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">API Documentation</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Methodology</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Help Center</a></li>
+</ul>
+</div>
+<div class="space-y-4">
+<h4 class="text-label-md font-label-md text-secondary uppercase tracking-widest">Social</h4>
+<div class="flex gap-4">
+<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary transition-all" href="#">
+<span class="material-symbols-outlined text-body-md">share</span>
+</a>
+<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary transition-all" href="#">
+<span class="material-symbols-outlined text-body-md">language</span>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<script>
+        // Micro-interactions and Auth Integration
+        document.querySelectorAll('.glass-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+
+        async function loadChallengesData() {
+            const auth = window.carboniqAuth;
+            const user = await auth.getCurrentUser();
+            if (!user) return;
+
+            try {
+                let currentUserProfile = {};
+                let allProfiles = [];
+
+                if (auth.isMockMode) {
+                    try {
+                        const savedProfile = localStorage.getItem("carboniq_mock_profile");
+                        if (savedProfile) {
+                            auth.mockStore.profile = JSON.parse(savedProfile);
+                        }
+                    } catch (e) {
+                        console.warn("Carboniq: Failed to parse saved mock profile.", e);
+                    }
+                    currentUserProfile = auth.mockStore.profile;
+                    currentUserProfile.id = user.id;
+
+                    // Create mock profiles list
+                    allProfiles = [
+                        { id: "user-1", username: "Elena R.", co2_offset: -840, active_streak: 32, eco_score: 98 },
+                        { id: "user-2", username: "Mark D.", co2_offset: -780, active_streak: 15, eco_score: 94 },
+                        { id: "user-3", username: "Sarah Jenkins", co2_offset: -720, active_streak: 28, eco_score: 92 },
+                        { id: "user-4", username: "Marcus Chen", co2_offset: -710, active_streak: 22, eco_score: 91 },
+                        { id: "user-5", username: "Alex Mercer", co2_offset: -695, active_streak: 19, eco_score: 90 },
+                        { id: "user-6", username: "Diana Prince", co2_offset: -690, active_streak: 20, eco_score: 89 },
+                        currentUserProfile
+                    ];
+                } else {
+                    // Fetch all profiles from Supabase to sort them
+                    const { data: profiles, error } = await auth.supabase
+                        .from('profiles')
+                        .select('*')
+                        .order('eco_score', { ascending: false });
+
+                    if (error) throw error;
+                    allProfiles = profiles;
+                    
+                    currentUserProfile = profiles.find(p => p.id === user.id) || {
+                        id: user.id,
+                        username: "You",
+                        eco_score: 80,
+                        co2_offset: 0,
+                        active_streak: 0
+                    };
+                }
+
+                // Sort all profiles by eco_score descending
+                allProfiles.sort((a, b) => b.eco_score - a.eco_score);
+
+                // Render leaderboard
+                renderLeaderboard(allProfiles, user.id);
+
+            } catch (err) {
+                console.error("Error loading challenges data:", err);
+            }
+        }
+
+        function renderLeaderboard(profiles, currentUserId) {
+            const container = document.getElementById('leaderboard-container');
+            const extraContainer = document.getElementById('extra-leaderboard-ranks');
+            if (!container || !extraContainer) return;
+
+            container.innerHTML = '';
+            extraContainer.innerHTML = '';
+
+            profiles.forEach((profile, index) => {
+                const rank = index + 1;
+                const isMe = profile.id === currentUserId;
+                const username = isMe ? (profile.username || 'You') : (profile.username || `Steward_${profile.id.substring(0, 5)}`);
+                
+                let rankBadgeClass = 'bg-white/10 text-on-surface-variant';
+                if (rank === 1) rankBadgeClass = 'bg-yellow-500/20 text-yellow-500';
+                else if (rank === 2) rankBadgeClass = 'bg-slate-400/20 text-slate-400';
+                else if (rank === 3) rankBadgeClass = 'bg-amber-700/20 text-amber-700';
+
+                let cardHtml = '';
+                if (isMe) {
+                    cardHtml = `
+                        <!-- Rank Me -->
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-primary-container/40 border border-primary/30 glow-accent transform scale-[1.02] relative">
+                            <div class="absolute -left-1 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-full"></div>
+                            <div class="w-10 h-10 rounded-full ${rankBadgeClass} flex items-center justify-center font-bold">${rank}</div>
+                            <div class="flex-grow">
+                                <p class="font-bold flex items-center gap-2">
+                                    ${username}
+                                    <span class="bg-primary/20 text-primary text-[10px] px-2 py-0.5 rounded-full uppercase tracking-tighter">Rising Star</span>
+                                </p>
+                                <p class="text-label-sm text-on-primary-container">${Math.abs(profile.co2_offset)}kg saved • ${profile.active_streak}d streak</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-primary font-bold">${profile.eco_score} pts</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    cardHtml = `
+                        <!-- Rank User -->
+                        <div class="flex items-center gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+                            <div class="w-10 h-10 rounded-full ${rankBadgeClass} flex items-center justify-center font-bold">${rank}</div>
+                            <div class="flex-grow">
+                                <p class="font-bold">${username}</p>
+                                <p class="text-label-sm text-on-surface-variant">${Math.abs(profile.co2_offset)}kg saved • ${profile.active_streak}d streak</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-primary font-bold">${profile.eco_score} pts</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (rank <= 3) {
+                    container.insertAdjacentHTML('beforeend', cardHtml);
+                } else {
+                    extraContainer.insertAdjacentHTML('beforeend', cardHtml);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Bind view standings button
+            const viewStandingsBtn = document.getElementById('view-standings-btn');
+            const extraRanks = document.getElementById('extra-leaderboard-ranks');
+            if (viewStandingsBtn && extraRanks) {
+                viewStandingsBtn.addEventListener('click', () => {
+                    if (extraRanks.style.display === 'none') {
+                        extraRanks.style.display = 'block';
+                        viewStandingsBtn.innerHTML = `Hide Standings <span class="material-symbols-outlined">expand_less</span>`;
+                    } else {
+                        extraRanks.style.display = 'none';
+                        viewStandingsBtn.innerHTML = `View Full Standings <span class="material-symbols-outlined">expand_more</span>`;
+                    }
+                });
+            }
+
+            const authorized = await window.carboniqAuth.enforceAuth("Sign in to track your carbon challenges, earn badges, and join the global leaderboard.");
+            if (authorized) {
+                loadChallengesData();
+            }
+        });
+</script>
+</body></html>

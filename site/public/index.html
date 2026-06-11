@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Carboniq | Advanced Digital Environmental Stewardship</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<link rel="stylesheet" href="auth-modal.css"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-bright": "#2a3d34",
+                    "secondary": "#8bd6b4",
+                    "on-secondary-container": "#87d2b0",
+                    "surface-container-highest": "#26392f",
+                    "surface-variant": "#26392f",
+                    "on-background": "#d1e8da",
+                    "primary-container": "#064e3b",
+                    "on-primary-fixed": "#002117",
+                    "tertiary": "#2fd9f4",
+                    "surface-tint": "#95d3ba",
+                    "on-error-container": "#ffdad6",
+                    "tertiary-container": "#004c57",
+                    "on-secondary": "#003827",
+                    "primary-fixed-dim": "#95d3ba",
+                    "on-tertiary": "#00363e",
+                    "inverse-surface": "#d1e8da",
+                    "outline-variant": "#404944",
+                    "on-primary-container": "#80bea6",
+                    "secondary-fixed": "#a6f2cf",
+                    "primary-fixed": "#b0f0d6",
+                    "surface-container": "#10231b",
+                    "tertiary-fixed-dim": "#2fd9f4",
+                    "on-secondary-fixed-variant": "#00513a",
+                    "tertiary-fixed": "#a2eeff",
+                    "inverse-primary": "#2b6954",
+                    "on-tertiary-container": "#00c3dd",
+                    "error-container": "#93000a",
+                    "secondary-fixed-dim": "#8bd6b4",
+                    "error": "#ffb4ab",
+                    "primary": "#95d3ba",
+                    "on-surface-variant": "#bfc9c3",
+                    "surface-dim": "#04170f",
+                    "on-secondary-fixed": "#002115",
+                    "on-primary": "#003829",
+                    "inverse-on-surface": "#21342b",
+                    "surface-container-high": "#1b2e25",
+                    "background": "#04170f",
+                    "surface-container-low": "#0c1f17",
+                    "surface-container-lowest": "#01110a",
+                    "outline": "#89938d",
+                    "secondary-container": "#005c42",
+                    "on-error": "#690005",
+                    "on-primary-fixed-variant": "#0b513d",
+                    "on-surface": "#d1e8da",
+                    "surface": "#04170f",
+                    "on-tertiary-fixed": "#001f25",
+                    "on-tertiary-fixed-variant": "#004e5a"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "base": "8px",
+                    "gutter": "24px",
+                    "container-padding": "32px",
+                    "section-gap": "80px"
+            },
+            "fontFamily": {
+                    "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+                    "label-md": ["Inter", "sans-serif"],
+                    "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+                    "display": ["Plus Jakarta Sans", "sans-serif"],
+                    "body-lg": ["Inter", "sans-serif"],
+                    "label-sm": ["Inter", "sans-serif"],
+                    "body-md": ["Inter", "sans-serif"]
+            },
+            "fontSize": {
+                    "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "display": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.08em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #04170f;
+            color: #d1e8da;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-card {
+            background: rgba(15, 42, 32, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(167, 243, 208, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(167, 243, 208, 0.4);
+            box-shadow: 0 0 15px rgba(149, 211, 186, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .glow-accent {
+            background: linear-gradient(135deg, #95d3ba 0%, #2fd9f4 100%);
+            box-shadow: 0 0 20px rgba(149, 211, 186, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .glow-accent:hover {
+            box-shadow: 0 0 30px rgba(47, 217, 244, 0.5);
+            transform: scale(1.02);
+        }
+
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(149, 211, 186, 0.08) 0%, rgba(4, 23, 15, 0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(60px);
+        }
+
+        .counter-glow {
+            text-shadow: 0 0 15px rgba(47, 217, 244, 0.4);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        @keyframes pulse-cyan {
+            0% { box-shadow: 0 0 0 0 rgba(47, 217, 244, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(47, 217, 244, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(47, 217, 244, 0); }
+        }
+
+        .ai-active {
+            animation: pulse-cyan 2s infinite;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-primary/30 selection:text-primary">
+<!-- Cinematic Preloader -->
+<div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
+    <div style="text-align: center;">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.5rem; font-weight: 800; color: #95d3ba; letter-spacing: -0.03em; display: block; text-shadow: 0 0 15px rgba(149, 211, 186, 0.4); margin-bottom: 1rem; animation: pulse 1.5s infinite ease-in-out;">Carboniq</span>
+        <div style="font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #89938d; text-transform: uppercase; letter-spacing: 0.2em; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+            Loading Intelligence
+            <span style="display: inline-block; width: 4px; height: 4px; background: #2fd9f4; border-radius: 50%; animation: blink 1.4s infinite;"></span>
+        </div>
+    </div>
+</div>
+<style>
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.02); opacity: 1; filter: drop-shadow(0 0 20px rgba(149, 211, 186, 0.6)); }
+}
+@keyframes blink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const preloader = document.getElementById('carboniq-preloader');
+    const appContent = document.getElementById('app-content');
+    if (preloader) {
+        setTimeout(() => {
+            preloader.style.opacity = '0';
+            if (appContent) {
+                appContent.style.opacity = '1';
+            }
+            setTimeout(() => preloader.remove(), 500);
+        }, 1200);
+    }
+});
+</script>
+<div id="app-content" style="opacity: 0; transition: opacity 0.8s ease-in-out;">
+<!-- Ambient Background Effects -->
+<div class="ambient-glow top-[-10%] left-[-10%]"></div>
+<div class="ambient-glow bottom-[20%] right-[-5%] opacity-50"></div>
+<!-- TopNavBar -->
+<nav class="sticky top-4 z-50 flex justify-between items-center px-8 w-[95%] mx-auto bg-surface-container/60 backdrop-blur-xl rounded-full mt-4 border border-white/15 shadow-xl transition-all duration-300">
+<div class="flex items-center gap-2">
+<span class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Carboniq</span>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 hover:text-secondary hover:scale-105 transition-all duration-300" href="index.html">Home</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="calculator.html">Calculator</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="dashboard.html">Dashboard</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="assistant.html">AI Assistant</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="challenges.html">Challenges</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="analytics.html">Analytics</a>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full font-label-md text-label-md hover:scale-105 active:scale-95 transition-all duration-300">
+            Sign In
+        </button>
+</nav>
+<main class="relative z-10 px-container-padding max-w-7xl mx-auto">
+<!-- Hero Section -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center min-h-[870px] py-section-gap">
+<div class="flex flex-col gap-8">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 w-fit">
+<span class="material-symbols-outlined text-[16px] text-primary">eco</span>
+<span class="text-label-sm font-label-sm text-primary uppercase tracking-widest">Sustainability v2.0</span>
+</div>
+<h1 class="font-display text-display text-on-surface">
+                    Track Smarter.<br/>
+<span class="text-primary">Live Greener.</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg">
+                    Carboniq uses intelligent insights and personalized sustainability tracking to help you reduce your environmental impact effortlessly. Empowering global stewardship through high-fidelity data.
+                </p>
+<div class="flex flex-wrap gap-4 pt-4">
+<button onclick="window.location.href='calculator.html'" class="glow-accent text-on-primary-fixed px-8 py-4 rounded-xl font-label-md text-label-md flex items-center gap-2">
+                        Calculate My Footprint
+                        <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<button onclick="window.location.href='dashboard.html'" class="bg-surface-container-high border border-outline-variant/30 text-on-surface px-8 py-4 rounded-xl font-label-md text-label-md hover:bg-surface-variant transition-colors">
+                        Explore Dashboard
+                    </button>
+</div>
+<!-- Emission Counter -->
+<div class="mt-8 glass-card p-6 rounded-2xl inline-block w-fit">
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Real-time Impact</span>
+<div class="flex items-baseline gap-2">
+<span class="text-headline-lg font-headline-lg text-tertiary counter-glow" id="co2-counter">1,248,592</span>
+<span class="text-body-md font-body-md text-on-surface-variant">Tons of CO2 Offset Globally</span>
+</div>
+</div>
+</div>
+</div>
+<div class="relative h-[600px] flex items-center justify-center">
+<!-- STITCH_THREEJS_START:ANIMATION_1 class="w-full h-full bg-transparent" -->
+<div class="w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_1" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_1');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  
+const width = container.clientWidth || window.innerWidth;
+const height = container.clientHeight || window.innerHeight;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+renderer.setSize(width, height);
+renderer.setPixelRatio(window.devicePixelRatio);
+container.appendChild(renderer.domElement);
+
+// Earth Group
+const earthGroup = new THREE.Group();
+scene.add(earthGroup);
+
+// Geometry
+const geometry = new THREE.SphereGeometry(2, 64, 64);
+
+// Materials - Using MeshPhong for high visibility without EnvMaps
+const earthMaterial = new THREE.MeshPhongMaterial({
+    color: 0x10b981, // Emerald
+    emissive: 0x064e3b,
+    specular: 0x34d399,
+    shininess: 25,
+    flatShading: false,
+});
+
+const earth = new THREE.Mesh(geometry, earthMaterial);
+earthGroup.add(earth);
+
+// Wireframe Overlay
+const wireframeGeometry = new THREE.SphereGeometry(2.05, 32, 32);
+const wireframeMaterial = new THREE.MeshBasicMaterial({
+    color: 0x22d3ee, // Cyan
+    wireframe: true,
+    transparent: true,
+    opacity: 0.2
+});
+const wireframe = new THREE.Mesh(wireframeGeometry, wireframeMaterial);
+earthGroup.add(wireframe);
+
+// Atmospheric Glow
+const glowGeometry = new THREE.SphereGeometry(2.5, 32, 32);
+const glowMaterial = new THREE.MeshBasicMaterial({
+    color: 0x10b981,
+    transparent: true,
+    opacity: 0.1,
+    side: THREE.BackSide
+});
+const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+scene.add(glow);
+
+// Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
+
+const pointLight = new THREE.PointLight(0x22d3ee, 1);
+pointLight.position.set(5, 5, 5);
+scene.add(pointLight);
+
+camera.position.z = 6;
+
+// Animation
+function animate() {
+    requestAnimationFrame(animate);
+    
+    earthGroup.rotation.y += 0.005;
+    earthGroup.rotation.x += 0.002;
+    
+    renderer.render(scene, camera);
+}
+
+// Handle Resize
+window.addEventListener('resize', () => {
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+});
+
+animate();
+
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_1 -->
+<!-- Decorative HUD overlay -->
+<div class="absolute inset-0 pointer-events-none border border-primary/5 rounded-full animate-pulse opacity-20"></div>
+<div class="absolute inset-20 pointer-events-none border border-tertiary/10 rounded-full animate-pulse opacity-10"></div>
+</div>
+</section>
+<!-- Features Grid -->
+<section class="py-section-gap">
+<div class="text-center mb-16">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Precision Ecosystem Tools</h2>
+<p class="text-on-surface-variant max-w-2xl mx-auto">Leveraging next-gen algorithms to provide actionable intelligence for your environmental journey.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Feature 1 -->
+<div class="glass-card p-8 rounded-3xl flex flex-col gap-6 group">
+<div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center border border-primary/20 group-hover:bg-primary/20 transition-colors">
+<span class="material-symbols-outlined text-primary text-3xl">query_stats</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Smart Carbon Tracking</h3>
+<p class="text-on-surface-variant">Real-time monitoring of your daily footprint using automated IoT integrations and financial spend analysis.</p>
+</div>
+<div class="mt-auto pt-6">
+<a class="text-primary font-label-md text-label-md flex items-center gap-1 hover:gap-3 transition-all" href="#">
+                            Learn more <span class="material-symbols-outlined text-sm">arrow_right_alt</span>
+</a>
+</div>
+</div>
+<!-- Feature 2 -->
+<div class="glass-card p-8 rounded-3xl flex flex-col gap-6 group relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4">
+<span class="flex h-2 w-2 rounded-full bg-tertiary ai-active"></span>
+</div>
+<div class="w-14 h-14 rounded-2xl bg-tertiary/10 flex items-center justify-center border border-tertiary/20 group-hover:bg-tertiary/20 transition-colors">
+<span class="material-symbols-outlined text-tertiary text-3xl">psychology</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">AI Recommendations</h3>
+<p class="text-on-surface-variant">Neural-network driven tailored insights that predict and suggest the most efficient ways to lower your footprint.</p>
+</div>
+<div class="mt-auto pt-6">
+<a class="text-tertiary font-label-md text-label-md flex items-center gap-1 hover:gap-3 transition-all" href="assistant.html">
+                            See AI Logic <span class="material-symbols-outlined text-sm">arrow_right_alt</span>
+</a>
+</div>
+</div>
+<!-- Feature 3 -->
+<div class="glass-card p-8 rounded-3xl flex flex-col gap-6 group">
+<div class="w-14 h-14 rounded-2xl bg-secondary/10 flex items-center justify-center border border-secondary/20 group-hover:bg-secondary/20 transition-colors">
+<span class="material-symbols-outlined text-secondary text-3xl">trophy</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface mb-2">Gamified Challenges</h3>
+<p class="text-on-surface-variant">Compete with global teams and communities to reach sustainability milestones and unlock digital badges.</p>
+</div>
+<div class="mt-auto pt-6">
+<a class="text-secondary font-label-md text-label-md flex items-center gap-1 hover:gap-3 transition-all" href="challenges.html">
+                            View Leaderboard <span class="material-symbols-outlined text-sm">arrow_right_alt</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- Dynamic Data Section -->
+<section class="py-section-gap grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<div class="lg:col-span-4 glass-card rounded-3xl p-8 flex flex-col justify-between overflow-hidden relative">
+<div class="relative z-10">
+<h2 class="font-headline-md text-headline-md text-on-surface mb-4">Carbon Density Map</h2>
+<p class="text-on-surface-variant">Visualizing global emission hotspots in high-resolution, updated every 15 minutes.</p>
+</div>
+<div class="mt-8 h-48 w-full bg-surface-container-highest rounded-2xl relative overflow-hidden">
+<img class="w-full h-full object-cover opacity-50 grayscale hover:grayscale-0 transition-all duration-700" data-alt="A sophisticated dark-mode digital map display showing global carbon emission density with glowing green and cyan data clusters. The map features a high-tech minimalist UI with floating data overlays and a subtle grid pattern, emphasizing a cinematic and futuristic command-center aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD77_olUsZjvOjdscIX_UPSo7Qr4V97RJ6QINl02nV4VP5vkwXOqUnugl8QacSR6b5KdGpm53N58PDgByv5tP3Oy03TkNWatGLXzn_u3oSLgmqCSyL6izYKxz6VBVlcksGHCwiRJTIx_Rz6G2tfrOUTkZnqlQiI28m6vRp0LIJJ1-UEeO-yyvLRtMcFDrLBI6BZn9D7mNjQxwCFfMPnbep0ujXm7hqKdCsiBRhKMCcGSaT7cNVDFAoxeMZWDmeiqcFVrQnBh_pxqcs"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container to-transparent"></div>
+</div>
+</div>
+<div class="lg:col-span-8 glass-card rounded-3xl p-8">
+<div class="flex justify-between items-center mb-8">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Efficiency Analytics</h2>
+<p class="text-on-surface-variant">Comparative analysis across user demographics.</p>
+</div>
+<div class="flex gap-2">
+<button id="weekly-btn" class="h-10 w-24 bg-surface-container rounded-lg border border-outline-variant/30 flex items-center justify-center text-label-sm text-on-surface-variant cursor-pointer hover:bg-surface-variant/50 transition-colors">WEEKLY</button>
+<button id="monthly-btn" class="h-10 w-24 bg-primary/20 rounded-lg border border-primary/40 flex items-center justify-center text-label-sm text-primary cursor-pointer hover:bg-primary/30 transition-colors">MONTHLY</button>
+</div>
+</div>
+<div class="space-y-6">
+<div class="space-y-2">
+<div class="flex justify-between text-label-md">
+<span>Renewable Energy Adoption</span>
+<span id="energy-pct" class="text-primary">+24%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div id="energy-bar" class="h-full bg-primary glow-accent" style="width: 74%"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-label-md">
+<span>Waste Reduction Efficiency</span>
+<span id="waste-pct" class="text-tertiary">+12%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div id="waste-bar" class="h-full bg-tertiary" style="width: 58%"></div>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-label-md">
+<span>Sustainable Transport Use</span>
+<span id="transport-pct" class="text-secondary">+38%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div id="transport-bar" class="h-full bg-secondary" style="width: 89%"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full px-container-padding grid grid-cols-1 md:grid-cols-4 gap-gutter bg-surface-container-lowest pt-section-gap pb-container-padding border-t border-outline-variant/20 mt-section-gap">
+<div class="flex flex-col gap-4">
+<span class="text-headline-sm font-headline-sm text-primary font-bold">Carboniq</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant max-w-xs">
+                © 2024 Carboniq. Advancing digital environmental stewardship through data precision and interactive intelligence.
+            </p>
+</div>
+<div class="flex flex-col gap-4">
+<span class="text-label-md font-label-md text-secondary uppercase tracking-widest">Company</span>
+<ul class="flex flex-col gap-2 text-body-sm text-on-surface-variant">
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">About Us</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Our Mission</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Governance</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Contact</a></li>
+</ul>
+</div>
+<div class="flex flex-col gap-4">
+<span class="text-label-md font-label-md text-secondary uppercase tracking-widest">Resources</span>
+<ul class="flex flex-col gap-2 text-body-sm text-on-surface-variant">
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">API Documentation</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Global Reports</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Community Hub</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Impact Stories</a></li>
+</ul>
+</div>
+<div class="flex flex-col gap-4">
+<span class="text-label-md font-label-md text-secondary uppercase tracking-widest">Social</span>
+<div class="flex gap-4">
+<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#">
+<span class="material-symbols-outlined">public</span>
+</a>
+<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#">
+<span class="material-symbols-outlined">share</span>
+</a>
+<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#">
+<span class="material-symbols-outlined">forum</span>
+</a>
+</div>
+<div class="mt-4">
+<p class="text-label-sm text-on-surface-variant">Subscribe to updates</p>
+<div class="flex mt-2 bg-surface-container rounded-lg p-1 border border-outline-variant/30">
+<input class="bg-transparent border-none text-body-sm focus:ring-0 w-full px-3" placeholder="email@carboniq.io" type="email"/>
+<button class="bg-primary text-on-primary p-2 rounded-md">
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<script>
+        // Simple counter animation
+        function animateCounter(id, target, duration) {
+            const element = document.getElementById(id);
+            const start = 1248000;
+            const increment = (target - start) / (duration / 16);
+            let current = start;
+
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.innerText = target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.innerText = Math.floor(current).toLocaleString();
+                }
+            }, 16);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            animateCounter('co2-counter', 1248592, 3000);
+            
+            // Interaction for Nav
+            const nav = document.querySelector('nav');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 20) {
+                    nav.classList.add('py-2', 'mt-2', 'w-[90%]');
+                    nav.classList.remove('py-4', 'mt-4', 'w-[95%]');
+                } else {
+                    nav.classList.remove('py-2', 'mt-2', 'w-[90%]');
+                    nav.classList.add('py-4', 'mt-4', 'w-[95%]');
+                }
+            });
+
+            // Efficiency Analytics Toggle
+            const weeklyBtn = document.getElementById('weekly-btn');
+            const monthlyBtn = document.getElementById('monthly-btn');
+            
+            const energyPct = document.getElementById('energy-pct');
+            const energyBar = document.getElementById('energy-bar');
+            const wastePct = document.getElementById('waste-pct');
+            const wasteBar = document.getElementById('waste-bar');
+            const transportPct = document.getElementById('transport-pct');
+            const transportBar = document.getElementById('transport-bar');
+
+            const analyticsData = {
+                weekly: {
+                    energy: { pct: '+6%', bar: '45%' },
+                    waste: { pct: '+3%', bar: '35%' },
+                    transport: { pct: '+9%', bar: '60%' }
+                },
+                monthly: {
+                    energy: { pct: '+24%', bar: '74%' },
+                    waste: { pct: '+12%', bar: '58%' },
+                    transport: { pct: '+38%', bar: '89%' }
+                }
+            };
+
+            function switchAnalytics(period) {
+                const data = analyticsData[period];
+                
+                energyPct.innerText = data.energy.pct;
+                energyBar.style.width = data.energy.bar;
+                
+                wastePct.innerText = data.waste.pct;
+                wasteBar.style.width = data.waste.bar;
+                
+                transportPct.innerText = data.transport.pct;
+                transportBar.style.width = data.transport.bar;
+
+                if (period === 'weekly') {
+                    weeklyBtn.classList.remove('bg-surface-container', 'text-on-surface-variant', 'border-outline-variant/30');
+                    weeklyBtn.classList.add('bg-primary/20', 'text-primary', 'border-primary/40');
+                    
+                    monthlyBtn.classList.remove('bg-primary/20', 'text-primary', 'border-primary/40');
+                    monthlyBtn.classList.add('bg-surface-container', 'text-on-surface-variant', 'border-outline-variant/30');
+                } else {
+                    monthlyBtn.classList.remove('bg-surface-container', 'text-on-surface-variant', 'border-outline-variant/30');
+                    monthlyBtn.classList.add('bg-primary/20', 'text-primary', 'border-primary/40');
+                    
+                    weeklyBtn.classList.remove('bg-primary/20', 'text-primary', 'border-primary/40');
+                    weeklyBtn.classList.add('bg-surface-container', 'text-on-surface-variant', 'border-outline-variant/30');
+                }
+            }
+
+            if (weeklyBtn && monthlyBtn) {
+                weeklyBtn.addEventListener('click', () => switchAnalytics('weekly'));
+                monthlyBtn.addEventListener('click', () => switchAnalytics('monthly'));
+            }
+        });
+    </script>
+</body></html>

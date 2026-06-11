@@ -1,0 +1,204 @@
+/* Auth Modal and Blocker Styles for Carboniq */
+
+.auth-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(4, 23, 15, 0.85);
+    backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.auth-card {
+    width: 90%;
+    max-width: 440px;
+    padding: 2.5rem;
+    border-radius: 24px;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: 'Inter', sans-serif;
+}
+
+.auth-close {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 1.8rem;
+    color: #89938d;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s;
+    line-height: 1;
+}
+
+.auth-close:hover {
+    color: #95d3ba;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-logo {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #95d3ba;
+    letter-spacing: -0.03em;
+    display: block;
+    text-shadow: 0 0 10px rgba(149, 211, 186, 0.4);
+}
+
+.auth-header h2 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #d1e8da;
+    margin-top: 0.5rem;
+}
+
+.auth-header p {
+    font-size: 0.9rem;
+    color: #89938d;
+    margin-top: 0.25rem;
+}
+
+.auth-error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #f87171;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.auth-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.auth-input-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #bfc9c3;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.auth-input-group input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(167, 243, 208, 0.15);
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    color: #d1e8da;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+}
+
+.auth-input-group input:focus {
+    outline: none;
+    border-color: #95d3ba;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 10px rgba(149, 211, 186, 0.15);
+}
+
+.auth-submit-btn {
+    background: #95d3ba;
+    color: #002117;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.85rem;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 0.5rem;
+    font-family: 'Inter', sans-serif;
+}
+
+.auth-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(149, 211, 186, 0.3);
+}
+
+.auth-submit-btn:active {
+    transform: translateY(0);
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 0.85rem;
+    color: #89938d;
+}
+
+.auth-footer a {
+    color: #95d3ba;
+    font-weight: 600;
+    text-decoration: none;
+    transition: text-shadow 0.2s;
+}
+
+.auth-footer a:hover {
+    text-shadow: 0 0 8px rgba(149, 211, 186, 0.5);
+}
+
+.mock-warning-pill {
+    margin-top: 1.25rem;
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    background: rgba(47, 217, 244, 0.1);
+    border: 1px solid rgba(47, 217, 244, 0.2);
+    border-radius: 8px;
+    color: #2fd9f4;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Blocker screen styling */
+.auth-blocker-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(4, 23, 15, 0.85);
+    backdrop-filter: blur(20px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-blocker-card {
+    border-radius: 24px;
+    width: 90%;
+    max-width: 420px;
+    border: 1px solid rgba(167, 243, 208, 0.15);
+    background: rgba(16, 35, 27, 0.9);
+    font-family: 'Inter', sans-serif;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}

@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Carboniq | AI Sustainability Assistant</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Geist:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<link href="auth-modal.css" rel="stylesheet"/>
+<style>
+        :root {
+            --glass-bg: rgba(15, 42, 32, 0.6);
+            --glass-border: rgba(167, 243, 208, 0.15);
+        }
+
+        body {
+            background-color: #04170f;
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(149, 211, 186, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 100% 100%, rgba(47, 217, 244, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, #071A12 0%, #04170f 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #d1e8da;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(167, 243, 208, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(149, 211, 186, 0.15);
+        }
+
+        .glow-accent {
+            filter: drop-shadow(0 0 15px rgba(34, 197, 94, 0.4));
+        }
+
+        .chat-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(149, 211, 186, 0.2);
+            border-radius: 10px;
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #95d3ba;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-bright": "#2a3d34",
+                        "outline-variant": "#404944",
+                        "primary-container": "#064e3b",
+                        "on-surface": "#d1e8da",
+                        "on-surface-variant": "#bfc9c3",
+                        "background": "#04170f",
+                        "primary": "#95d3ba",
+                        "secondary": "#8bd6b4",
+                        "tertiary": "#2fd9f4",
+                        "surface-container": "#10231b",
+                        "surface-container-lowest": "#01110a"
+                    },
+                    spacing: {
+                        "section-gap": "80px",
+                        "container-padding": "32px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "label-md": ["Inter", "sans-serif"],
+                        "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+                        "body-md": ["Inter", "sans-serif"]
+                    },
+                    fontSize: {
+                        "label-md": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "letterSpacing": "0", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-body-md text-on-surface">
+<!-- Cinematic Preloader -->
+<div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
+    <div style="text-align: center;">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.5rem; font-weight: 800; color: #95d3ba; letter-spacing: -0.03em; display: block; text-shadow: 0 0 15px rgba(149, 211, 186, 0.4); margin-bottom: 1rem; animation: pulse 1.5s infinite ease-in-out;">Carboniq</span>
+        <div style="font-family: 'Inter', sans-serif; font-size: 0.85rem; color: #89938d; text-transform: uppercase; letter-spacing: 0.2em; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+            Loading Intelligence
+            <span style="display: inline-block; width: 4px; height: 4px; background: #2fd9f4; border-radius: 50%; animation: blink 1.4s infinite;"></span>
+        </div>
+    </div>
+</div>
+<style>
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.02); opacity: 1; filter: drop-shadow(0 0 20px rgba(149, 211, 186, 0.6)); }
+}
+@keyframes blink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+</style>
+<script>
+window.addEventListener('load', () => {
+    const preloader = document.getElementById('carboniq-preloader');
+    const appContent = document.getElementById('app-content');
+    if (preloader) {
+        setTimeout(() => {
+            preloader.style.opacity = '0';
+            if (appContent) {
+                appContent.style.opacity = '1';
+            }
+            setTimeout(() => preloader.remove(), 500);
+        }, 1200);
+    }
+});
+</script>
+<div id="app-content" style="opacity: 0; transition: opacity 0.8s ease-in-out;">
+<!-- Top Navigation Shell -->
+<nav class="sticky top-4 z-50 flex justify-between items-center px-8 w-[95%] mx-auto bg-surface-container/60 backdrop-blur-xl rounded-full mt-4 border border-white/15 shadow-xl shadow-[0_0_15px_rgba(149,211,186,0.1)]">
+<div class="flex items-center gap-2 py-4">
+<span class="text-headline-md font-headline-md font-bold text-primary tracking-tight">Carboniq</span>
+</div>
+<div class="hidden md:flex gap-8 items-center">
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="index.html">Home</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="calculator.html">Calculator</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="dashboard.html">Dashboard</a>
+<a class="text-primary font-bold border-b-2 border-primary pb-1 glow-accent" href="assistant.html">AI Assistant</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="challenges.html">Challenges</a>
+<a class="text-on-surface-variant font-medium hover:text-secondary hover:scale-105 transition-all duration-300" href="analytics.html">Analytics</a>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full font-label-md text-label-md hover:scale-105 active:scale-95 transition-all duration-300">Sign In</button>
+</nav>
+<main class="max-w-7xl mx-auto px-container-padding pt-12 pb-24 h-[calc(100vh-100px)] flex flex-col">
+<div class="grid grid-cols-12 gap-gutter h-full">
+<!-- Sidebar: AI Status & History -->
+<aside class="col-span-12 md:col-span-3 flex flex-col gap-6 h-full overflow-hidden">
+<div class="glass-card p-6 rounded-2xl">
+<div class="flex items-center gap-4 mb-6">
+<div class="relative">
+<div class="w-12 h-12 rounded-full bg-primary-container border border-primary/30 flex items-center justify-center animate-pulse-soft">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">fluid_med</span>
+</div>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-green-400 rounded-full border-2 border-surface-container shadow-[0_0_8px_rgba(74,222,128,0.6)]"></div>
+</div>
+<div>
+<p class="font-headline-md text-body-md text-on-surface leading-tight">Carboniq AI</p>
+<span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-primary/80">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                                Online
+                            </span>
+</div>
+</div>
+<p class="text-label-md text-on-surface-variant mb-4 uppercase tracking-widest opacity-60">Suggested Insights</p>
+<div class="flex flex-col gap-2">
+<button class="text-left p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-primary/20 transition-all text-body-md text-on-surface-variant group">
+<span class="material-symbols-outlined text-secondary mr-2 text-sm">commute</span>
+                            Reduce commuting footprint
+                        </button>
+<button class="text-left p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-primary/20 transition-all text-body-md text-on-surface-variant">
+<span class="material-symbols-outlined text-tertiary mr-2 text-sm">bolt</span>
+                            Optimize home energy
+                        </button>
+</div>
+</div>
+<div class="glass-card p-6 rounded-2xl flex-grow overflow-hidden flex flex-col">
+<div class="flex justify-between items-center mb-4">
+    <p class="text-label-md text-on-surface-variant uppercase tracking-widest opacity-60">Recent Sessions</p>
+    <button id="new-chat-btn" class="text-primary hover:text-secondary text-sm font-bold flex items-center gap-1 hover:scale-105 transition-all">
+        <span class="material-symbols-outlined text-sm">add</span> New Chat
+    </button>
+</div>
+<div id="sessions-list-container" class="flex flex-col gap-2 overflow-y-auto chat-scroll pr-2 flex-grow">
+    <!-- Rendered dynamically -->
+</div>
+</div>
+</aside>
+<!-- Main Chat Panel -->
+<section class="col-span-12 md:col-span-9 flex flex-col gap-4 h-full relative">
+<div class="glass-card flex-grow rounded-2xl flex flex-col overflow-hidden relative">
+<!-- Chat Area -->
+<div id="chat-messages-container" class="flex-grow overflow-y-auto chat-scroll p-8 flex flex-col gap-8">
+    <!-- Messages loaded dynamically from database -->
+</div>
+<!-- Typing Indicator (Hidden by default) -->
+<div id="typing-indicator" class="flex gap-4 items-center mb-4 px-8 hidden">
+    <div class="w-8 h-8 rounded-full bg-primary-container flex-shrink-0 flex items-center justify-center border border-primary/10">
+        <span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+    </div>
+    <div class="bg-white/5 px-4 py-3 rounded-full flex gap-1 items-center">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+    </div>
+</div>
+</div>
+<!-- Input Area -->
+<div class="p-6 bg-surface-container/40 border-t border-white/5 backdrop-blur-md">
+<div class="flex gap-4 items-center bg-white/5 rounded-2xl border border-white/10 p-2 focus-within:border-primary/40 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
+<button id="chat-attach-btn" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<input id="chat-input" class="bg-transparent border-none focus:ring-0 flex-grow text-on-surface placeholder:text-on-surface-variant/40" placeholder="Type your sustainability question..." type="text"/>
+<div class="flex gap-1 items-center">
+<button id="chat-mic-btn" class="p-2 text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<button id="chat-send-btn" class="bg-gradient-to-r from-primary to-tertiary p-3 rounded-xl text-background hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20">
+<span class="material-symbols-outlined font-bold">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full px-container-padding grid grid-cols-1 md:grid-cols-4 gap-gutter bg-surface-container-lowest pt-section-gap pb-container-padding border-t border-outline-variant/20">
+<div class="flex flex-col gap-4">
+<span class="text-headline-sm font-headline-sm text-primary font-bold">Carboniq</span>
+<p class="text-body-sm font-body-sm text-on-surface-variant/70 leading-relaxed max-w-xs">
+                Empowering the digital era with advanced sustainability analytics and generative AI for a greener tomorrow.
+            </p>
+</div>
+<div class="flex flex-col gap-4">
+<h4 class="text-label-md font-label-md text-secondary uppercase tracking-widest">Company</h4>
+<ul class="flex flex-col gap-2 text-body-sm font-body-sm text-on-surface-variant">
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">About Us</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Our Mission</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Contact</a></li>
+</ul>
+</div>
+<div class="flex flex-col gap-4">
+<h4 class="text-label-md font-label-md text-secondary uppercase tracking-widest">Resources</h4>
+<ul class="flex flex-col gap-2 text-body-sm font-body-sm text-on-surface-variant">
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">Terms of Service</a></li>
+<li><a class="hover:text-tertiary transition-colors opacity-80 hover:opacity-100" href="#">API Docs</a></li>
+</ul>
+</div>
+<div class="flex flex-col gap-4">
+<h4 class="text-label-md font-label-md text-secondary uppercase tracking-widest">Connect</h4>
+<div class="flex gap-4">
+<a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-primary hover:text-background transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">public</span>
+</a>
+<a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-primary hover:text-background transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">share</span>
+</a>
+<a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-primary hover:text-background transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">mail</span>
+</a>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant/50 mt-4">
+                © 2024 Carboniq. Advancing digital environmental stewardship.
+            </p>
+</div>
+</footer>
+</div>
+<script>
+        // Dynamic Chat Handler
+        let messageContainer;
+        let chatInput;
+        let typingIndicator;
+        let sendButton;
+        let sessions = [];
+        let activeSessionId = "session-default";
+
+        function getSmartAIResponse(text) {
+            const query = text.toLowerCase();
+            
+            // Extract numbers from query
+            const numMatch = query.match(/\d+(\.\d+)?/);
+            const val = numMatch ? parseFloat(numMatch[0]) : null;
+
+            if (query.includes('hello') || query.includes('hi ') || query.includes('hey')) {
+                return "Hello! I am Carboniq AI. I can analyze your sustainability progress, suggest green habits, or help you simulate carbon reduction strategies. What are you looking to optimize today?";
+            }
+            
+            if (query.includes('drive') || query.includes('drove') || query.includes('driving') || query.includes('km') || query.includes('mile') || query.includes('car')) {
+                if (val !== null) {
+                    const unit = query.includes('mile') ? 'miles' : 'km';
+                    const kms = unit === 'miles' ? val * 1.60934 : val;
+                    const co2 = (kms * 0.17).toFixed(1); // Avg car emissions: ~170g CO2/km
+                    return `Driving ${val} ${unit} produces approximately **${co2} kg** of CO2. Shifting to an electric vehicle or using public transit could reduce this impact by over 70%!`;
+                }
+                return "Based on your transportation choices, road travel represents a significant portion of personal footprint. Standard passenger cars emit about 170g of CO2 per kilometer. Consider carpooling or walking for shorter trips!";
+            }
+            
+            if (query.includes('flight') || query.includes('fly') || query.includes('flew') || query.includes('flying')) {
+                if (val !== null) {
+                    const co2 = (val * 1.1).toFixed(1); // ~1.1 Tons per short flight
+                    return `Taking ${val} short-haul flight(s) emits roughly **${co2} Tons** of CO2. Consider carbon offsetting schemes or high-speed rail options where available to mitigate aviation emissions.`;
+                }
+                return "Aviation is carbon-intensive, producing approximately 110g of CO2 per passenger kilometer. Long-haul flights can account for a major portion of your annual carbon footprint.";
+            }
+
+            if (query.includes('solar') || query.includes('panel') || query.includes('electricity') || query.includes('power') || query.includes('led') || query.includes('ac') || query.includes('bill')) {
+                if (val !== null && (query.includes('bill') || query.includes('$') || query.includes('usd'))) {
+                    const kwh = Math.round(val * 8); // approx 8kWh per dollar
+                    const co2 = (kwh * 0.4).toFixed(1); // avg grid intensity
+                    return `A monthly electricity bill of $${val} (~${kwh} kWh) generates about **${co2} kg** of CO2 monthly. Installing rooftop solar panels could reduce this by up to 40%!`;
+                }
+                return "Your energy metrics show room for optimization. Switching to LED fixtures offers an immediate 75% energy saving on lighting, while rooftop solar panels can reduce household emissions by 1.8 Tons of CO2 per year.";
+            }
+            
+            if (query.includes('recycle') || query.includes('paper') || query.includes('plastic') || query.includes('waste') || query.includes('trash') || query.includes('compost')) {
+                return "Recycling and composting can divert up to 30% of household waste from landfills. I see you've been tracking recycling in your dashboard. Keeping this habit active is key to boosting your Eco Score!";
+            }
+            
+            if (query.includes('diet') || query.includes('meat') || query.includes('food') || query.includes('eat') || query.includes('veggie') || query.includes('vegetarian') || query.includes('vegan')) {
+                return "Reducing meat consumption is one of the most effective personal actions. Switching to a plant-based diet for just 3 days a week offsets approximately 0.5 Tons of CO2e per year.";
+            }
+            
+            if (query.includes('score') || query.includes('points') || query.includes('eco') || query.includes('streak')) {
+                return "Your Eco Score is calculated based on your daily green habits, commute methods, and energy efficiency. Completing your daily checklist is the fastest way to reach the 'Elite Steward' tier!";
+            }
+            
+            if (query.includes('supabase') || query.includes('database') || query.includes('backend')) {
+                return "Carboniq is powered by Supabase serverless infrastructure, synchronizing your profile, chat history, and footprints in real-time with Row Level Security (RLS) policies.";
+            }
+            
+            return "That's an interesting sustainability query! To optimize this, I recommend checking the **Simulator** on the Analytics page to forecast this action, or adding it to your **Daily Checklist** on the Dashboard to track progress.";
+        }
+
+        function saveSessions(userId) {
+            const localKey = `carboniq_sessions_${userId}`;
+            try {
+                localStorage.setItem(localKey, JSON.stringify(sessions));
+            } catch (e) {
+                console.error("Failed to save sessions:", e);
+            }
+        }
+
+        function switchSession(id) {
+            activeSessionId = id;
+            renderSessionsSidebar();
+            renderActiveSessionChat();
+        }
+        window.switchSession = switchSession; // Make global for inline click handlers
+
+        function renderSessionsSidebar() {
+            const container = document.getElementById('sessions-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+            
+            sessions.forEach(session => {
+                const isActive = session.id === activeSessionId;
+                const itemHtml = `
+                    <div class="flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-all group ${
+                        isActive 
+                        ? 'bg-primary/20 border border-primary/30 text-primary font-bold' 
+                        : 'hover:bg-white/5 text-on-surface-variant hover:text-on-surface'
+                    }" onclick="switchSession('${session.id}')">
+                        <span class="material-symbols-outlined text-[18px] opacity-70 group-hover:text-primary transition-colors">history</span>
+                        <p class="text-sm truncate flex-grow">${session.title}</p>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', itemHtml);
+            });
+        }
+
+        function renderActiveSessionChat() {
+            const activeSession = sessions.find(s => s.id === activeSessionId) || sessions[0];
+            if (!activeSession) return;
+
+            messageContainer.innerHTML = '';
+            if (activeSession && Array.isArray(activeSession.messages)) {
+                activeSession.messages.forEach(msg => {
+                    renderMessage(msg.role, msg.content);
+                });
+            }
+            scrollToBottom();
+        }
+
+        async function loadChatHistory() {
+            const auth = window.carboniqAuth;
+            const user = await auth.getCurrentUser();
+            if (!user) return;
+
+            // Load sessions list from localStorage
+            const localKey = `carboniq_sessions_${user.id}`;
+            let saved = null;
+            try {
+                saved = localStorage.getItem(localKey);
+            } catch (e) {
+                console.warn("Failed to get local sessions:", e);
+            }
+
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        sessions = parsed;
+                    } else {
+                        sessions = [];
+                    }
+                } catch (e) {
+                    console.warn("Failed to parse local sessions:", e);
+                    sessions = [];
+                }
+            }
+
+            // If empty, fetch from database or initialize
+            if (!sessions || sessions.length === 0) {
+                if (auth.isMockMode) {
+                    sessions = [
+                        {
+                            id: "session-default",
+                            title: "Welcome Chat",
+                            messages: [...auth.mockStore.chat_history]
+                        }
+                    ];
+                    activeSessionId = "session-default";
+                    saveSessions(user.id);
+                } else {
+                    // Supabase Mode
+                    try {
+                        const { data, error } = await auth.supabase
+                            .from('chat_history')
+                            .select('*')
+                            .eq('user_id', user.id)
+                            .order('created_at', { ascending: true });
+                        
+                        if (error) throw error;
+
+                        if (data && data.length > 0) {
+                            sessions = [
+                                {
+                                    id: "session-imported",
+                                    title: "Imported History",
+                                    messages: data.map(m => ({ role: m.role, content: m.content }))
+                                }
+                            ];
+                            activeSessionId = "session-imported";
+                        } else {
+                            // Insert initial message to Supabase
+                            const initialMsg = {
+                                user_id: user.id,
+                                role: 'assistant',
+                                content: "Hello! I am your Carboniq AI Assistant. I'm here to help you navigate your journey toward digital and physical environmental stewardship. How can I assist you today?"
+                            };
+                            await auth.supabase.from('chat_history').insert(initialMsg);
+                            
+                            sessions = [
+                                {
+                                    id: "session-default",
+                                    title: "Welcome Chat",
+                                    messages: [{ role: 'assistant', content: initialMsg.content }]
+                                }
+                            ];
+                            activeSessionId = "session-default";
+                        }
+                        saveSessions(user.id);
+                    } catch (err) {
+                        console.error("Error syncing with Supabase chat history, defaulting to mock sessions:", err);
+                        sessions = [
+                            {
+                                id: "session-default",
+                                title: "Welcome Chat",
+                                messages: [{ role: "assistant", content: "Hello! I am your Carboniq AI Assistant. Ask me how you can reduce your carbon footprint today." }]
+                            }
+                        ];
+                        activeSessionId = "session-default";
+                    }
+                }
+            } else {
+                // Determine active session
+                activeSessionId = sessions[0].id;
+            }
+
+            renderSessionsSidebar();
+            renderActiveSessionChat();
+        }
+
+        function renderMessage(role, content) {
+            const isUser = role === 'user';
+            const messageHtml = isUser ? `
+                <!-- User Message -->
+                <div class="flex gap-4 max-w-[85%] self-end flex-row-reverse">
+                    <div class="w-8 h-8 rounded-full bg-secondary-container flex-shrink-0 flex items-center justify-center mt-1 border border-secondary/20 overflow-hidden">
+                        <span class="material-symbols-outlined text-secondary">person</span>
+                    </div>
+                    <div class="flex flex-col gap-2 items-end">
+                        <div class="bg-primary/10 p-4 rounded-2xl rounded-tr-none border border-primary/20 text-on-surface leading-relaxed">
+                            ${content}
+                        </div>
+                        <span class="text-[10px] text-on-surface-variant/50 mr-1">You</span>
+                    </div>
+                </div>
+            ` : `
+                <!-- AI Message -->
+                <div class="flex gap-4 max-w-[85%]">
+                    <div class="w-8 h-8 rounded-full bg-primary-container flex-shrink-0 flex items-center justify-center mt-1 border border-primary/20">
+                        <span class="material-symbols-outlined text-[18px] text-primary" style="font-variation-settings: 'FILL' 1;">bolt</span>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <div class="bg-surface-container-high p-4 rounded-2xl rounded-tl-none border border-white/5 text-on-surface leading-relaxed">
+                            ${content}
+                        </div>
+                        <span class="text-[10px] text-on-surface-variant/50 ml-1">Assistant</span>
+                    </div>
+                </div>
+            `;
+            messageContainer.insertAdjacentHTML('beforeend', messageHtml);
+        }
+
+        function scrollToBottom() {
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+        }
+
+        async function handleSendMessage() {
+            try {
+                const text = chatInput.value.trim();
+                if (!text) return;
+
+                chatInput.value = '';
+                
+                const auth = window.carboniqAuth;
+                const user = await auth.getCurrentUser();
+                if (!user) return;
+
+                const activeSession = sessions.find(s => s.id === activeSessionId);
+                if (!activeSession) return;
+
+                // Add user message
+                if (!Array.isArray(activeSession.messages)) {
+                    activeSession.messages = [];
+                }
+                activeSession.messages.push({ role: 'user', content: text });
+                
+                // Rename session title if it was default/new
+                if (activeSession.title === "New Session" || activeSession.title === "Welcome Chat") {
+                    activeSession.title = text.substring(0, 25) + (text.length > 25 ? "..." : "");
+                }
+
+                saveSessions(user.id);
+                renderSessionsSidebar();
+                renderActiveSessionChat();
+
+                // Save user message to database in background
+                if (!auth.isMockMode) {
+                    auth.supabase.from('chat_history').insert({
+                        user_id: user.id,
+                        role: 'user',
+                        content: text
+                    }).then(({ error }) => {
+                        if (error) console.warn("Supabase chat write error:", error);
+                    });
+                }
+
+                // Show typing indicator
+                typingIndicator.classList.remove('hidden');
+                scrollToBottom();
+
+                // Mock AI response delay
+                setTimeout(async () => {
+                    try {
+                        typingIndicator.classList.add('hidden');
+                        
+                        // Generate smart context-aware reply
+                        const smartReply = getSmartAIResponse(text);
+                        if (!Array.isArray(activeSession.messages)) {
+                            activeSession.messages = [];
+                        }
+                        activeSession.messages.push({ role: 'assistant', content: smartReply });
+                        
+                        saveSessions(user.id);
+                        renderActiveSessionChat();
+
+                        // Save assistant message to database in background
+                        if (!auth.isMockMode) {
+                            auth.supabase.from('chat_history').insert({
+                                user_id: user.id,
+                                role: 'assistant',
+                                content: smartReply
+                            }).then(({ error }) => {
+                                if (error) console.warn("Supabase chat write error:", error);
+                            });
+                        }
+                    } catch (innerErr) {
+                        console.error("Error in AI response generation:", innerErr);
+                    }
+                }, 1200);
+            } catch (err) {
+                console.error("Error handling send message:", err);
+                alert("Error sending message: " + err.message);
+            }
+        }
+
+        // Initialize and Bind events
+        document.addEventListener('DOMContentLoaded', async () => {
+            messageContainer = document.getElementById('chat-messages-container');
+            chatInput = document.getElementById('chat-input');
+            typingIndicator = document.getElementById('typing-indicator');
+            sendButton = document.getElementById('chat-send-btn');
+
+            const attachBtn = document.getElementById('chat-attach-btn');
+            const micBtn = document.getElementById('chat-mic-btn');
+            if (attachBtn) {
+                attachBtn.addEventListener('click', () => {
+                    alert("File attachment is currently simulated. Select a sustainability report or energy bill in production mode.");
+                });
+            }
+            if (micBtn) {
+                micBtn.addEventListener('click', () => {
+                    alert("Voice assistant features are simulated. Say 'solar panels' or 'reduce footprint' in production mode.");
+                });
+            }
+
+            const newChatBtn = document.getElementById('new-chat-btn');
+            if (newChatBtn) {
+                newChatBtn.addEventListener('click', async () => {
+                    const auth = window.carboniqAuth;
+                    const user = await auth.getCurrentUser();
+                    if (!user) return;
+
+                    const newSession = {
+                        id: "session-" + Date.now(),
+                        title: "New Session",
+                        messages: [{ role: "assistant", content: "Hello! Starting a new session. How can I help you optimize your carbon footprint today?" }]
+                    };
+                    sessions.unshift(newSession);
+                    activeSessionId = newSession.id;
+                    saveSessions(user.id);
+                    renderSessionsSidebar();
+                    renderActiveSessionChat();
+                });
+            }
+
+            const authorized = await window.carboniqAuth.enforceAuth("Sign in to query the AI sustainability chatbot and get live analytics updates.");
+            if (authorized) {
+                loadChatHistory();
+
+                // Send Button Click
+                if (sendButton) {
+                    sendButton.addEventListener('click', handleSendMessage);
+                }
+
+                // Enter Key / Input Listeners
+                if (chatInput) {
+                    chatInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            handleSendMessage();
+                        }
+                    });
+
+                    // Input Focus Effects
+                    const inputContainer = chatInput.parentElement;
+                    chatInput.addEventListener('focus', () => {
+                        inputContainer?.classList.add('border-primary/40', 'shadow-[0_0_15px_rgba(149,211,186,0.1)]');
+                    });
+                    chatInput.addEventListener('blur', () => {
+                        inputContainer?.classList.remove('border-primary/40', 'shadow-[0_0_15px_rgba(149,211,186,0.1)]');
+                    });
+                }
+            }
+        });
+</script>
+</body></html>
