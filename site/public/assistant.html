@@ -125,6 +125,9 @@
     </script>
 </head>
 <body class="font-body-md text-on-surface">
+<!-- Skip to Content Link -->
+<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-on-primary px-4 py-2 rounded-md z-[9999]" href="#main-content">Skip to content</a>
+
 <!-- Cinematic Preloader -->
 <div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
     <div style="text-align: center;">
@@ -176,7 +179,7 @@ window.addEventListener('load', () => {
 </div>
 <button class="bg-primary text-on-primary px-6 py-2 rounded-full font-label-md text-label-md hover:scale-105 active:scale-95 transition-all duration-300">Sign In</button>
 </nav>
-<main class="max-w-7xl mx-auto px-container-padding pt-12 pb-24 h-[calc(100vh-100px)] flex flex-col">
+<main id="main-content" class="max-w-7xl mx-auto px-container-padding pt-12 pb-24 h-[calc(100vh-100px)] flex flex-col">
 <div class="grid grid-cols-12 gap-gutter h-full">
 <!-- Sidebar: AI Status & History -->
 <aside class="col-span-12 md:col-span-3 flex flex-col gap-6 h-full overflow-hidden">
@@ -388,7 +391,7 @@ window.addEventListener('load', () => {
         function renderSessionsSidebar() {
             const container = document.getElementById('sessions-list-container');
             if (!container) return;
-            container.innerHTML = '';
+            container.textContent = '';
             
             sessions.forEach(session => {
                 const isActive = session.id === activeSessionId;
@@ -410,7 +413,7 @@ window.addEventListener('load', () => {
             const activeSession = sessions.find(s => s.id === activeSessionId) || sessions[0];
             if (!activeSession) return;
 
-            messageContainer.innerHTML = '';
+            messageContainer.textContent = '';
             if (activeSession && Array.isArray(activeSession.messages)) {
                 activeSession.messages.forEach(msg => {
                     renderMessage(msg.role, msg.content);

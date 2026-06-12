@@ -1,10 +1,44 @@
 // Carboniq - Supabase Client Configuration & Shared Authentication Layer
 
-// IMPORTANT: Replace these with your actual Supabase URL and Anon Key
-const SUPABASE_URL = "https://afykrmvwdhgmmbuevkss.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_tVtdqMMkKkuiEGr0sj7bqw_hwYe3hTp";
+/**
+ * @typedef {Object} MockProfile
+ * @property {number} eco_score
+ * @property {number} co2_offset
+ * @property {number} active_streak
+ * @property {number} trees_planted
+ * @property {number} energy_usage
+ * @property {number} water_usage
+ * @property {string} username
+ */
 
-// Initialize the global configuration namespace early
+/**
+ * @typedef {Object} MockStore
+ * @property {Object} user
+ * @property {string} user.id
+ * @property {string} user.email
+ * @property {MockProfile} profile
+ * @property {Array<Object>} footprints
+ * @property {Object.<string, boolean>} habits
+ * @property {Array<Object>} chat_history
+ */
+
+/**
+ * @typedef {Object} CarboniqAuthNamespace
+ * @property {Object|null} supabase - The initialized Supabase client instance.
+ * @property {boolean} isMockMode - True if running in local sandbox mock mode.
+ * @property {MockStore|null} mockStore - The local database mock store instance.
+ * @property {function(): Promise<Object|null>} getCurrentUser - Gets currently authenticated user.
+ * @property {function(string=): Promise<boolean>} enforceAuth - Enforces authenticated state.
+ * @property {function(string=): void} showAuthModal - Displays authentication modal.
+ * @property {function(): Promise<void>} updateNavbarState - Updates navbar state.
+ * @property {function(string): string} escapeHTML - Sanitizes and escapes HTML input.
+ */
+
+// IMPORTANT: Replace these with your actual Supabase URL and Anon Key
+const SUPABASE_URL = (typeof process !== 'undefined' && process.env && process.env.SUPABASE_URL) || "https://afykrmvwdhgmmbuevkss.supabase.co";
+const SUPABASE_ANON_KEY = (typeof process !== 'undefined' && process.env && process.env.SUPABASE_ANON_KEY) || "sb_publishable_tVtdqMMkKkuiEGr0sj7bqw_hwYe3hTp";
+
+/** @type {CarboniqAuthNamespace} */
 window.carboniqAuth = {
     supabase: null,
     isMockMode: false,
@@ -12,7 +46,8 @@ window.carboniqAuth = {
     getCurrentUser: null,
     enforceAuth: null,
     showAuthModal: null,
-    updateNavbarState: null
+    updateNavbarState: null,
+    escapeHTML: null
 };
 
 // 1. Initialize Supabase Client

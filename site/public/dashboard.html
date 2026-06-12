@@ -161,6 +161,9 @@
     </style>
 </head>
 <body class="font-body-md selection:bg-primary/30">
+<!-- Skip to Content Link -->
+<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-on-primary px-4 py-2 rounded-md z-[9999]" href="#main-content">Skip to content</a>
+
 <!-- Cinematic Preloader -->
 <div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
     <div style="text-align: center;">
@@ -214,7 +217,7 @@ window.addEventListener('load', () => {
             Sign In
         </button>
 </nav>
-<main class="max-w-7xl mx-auto px-container-padding pt-12 pb-24">
+<main id="main-content" class="max-w-7xl mx-auto px-container-padding pt-12 pb-24">
 <!-- Welcome Header -->
 <header class="mb-12">
 <h1 class="font-headline-lg text-headline-lg text-on-background mb-2">Digital Stewardship <span class="text-primary">Overview</span></h1>
@@ -226,7 +229,7 @@ window.addEventListener('load', () => {
 <div class="glass-card p-6 flex items-center justify-between">
 <div>
 <p class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-1">Eco Score</p>
-<h3 id="eco-score-val" class="text-headline-md font-headline-md text-primary">84/100</h3>
+<div id="eco-score-val" class="text-headline-md font-headline-md text-primary">84/100</div>
 </div>
 <div class="relative w-16 h-16">
 <svg class="w-full h-full" viewbox="0 0 100 100">
@@ -239,7 +242,7 @@ window.addEventListener('load', () => {
 <div class="glass-card p-6">
 <p class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-1">Monthly CO2 Offset</p>
 <div class="flex items-end gap-2">
-<h3 id="co2-offset-val" class="text-headline-md font-headline-md text-secondary">-240 kg</h3>
+<div id="co2-offset-val" class="text-headline-md font-headline-md text-secondary">-240 kg</div>
 <span class="material-symbols-outlined text-secondary mb-1" style="font-variation-settings: 'FILL' 1;">arrow_downward</span>
 </div>
 </div>
@@ -247,7 +250,7 @@ window.addEventListener('load', () => {
 <div class="glass-card p-6">
 <p class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-1">Active Streak</p>
 <div class="flex items-center gap-3">
-<h3 id="active-streak-val" class="text-headline-md font-headline-md text-tertiary">18 Days</h3>
+<div id="active-streak-val" class="text-headline-md font-headline-md text-tertiary">18 Days</div>
 <span class="material-symbols-outlined text-orange-400 drop-shadow-[0_0_8px_rgba(251,146,60,0.6)]" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
 </div>
 </div>
@@ -255,7 +258,7 @@ window.addEventListener('load', () => {
 <div class="glass-card p-6">
 <p class="text-label-sm uppercase tracking-widest text-on-surface-variant mb-1">Impact Units</p>
 <div class="flex items-center gap-3">
-<h3 id="trees-planted-val" class="text-headline-md font-headline-md text-primary">12 Trees</h3>
+<div id="trees-planted-val" class="text-headline-md font-headline-md text-primary">12 Trees</div>
 <span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">eco</span>
 </div>
 </div>
@@ -313,10 +316,10 @@ window.addEventListener('load', () => {
 <span class="text-label-sm text-outline text-right">Today</span>
 </div>
 </section>
-<div class="grid grid-cols-2 gap-gutter">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
 <div class="glass-card p-6 overflow-hidden relative group">
 <div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<h4 class="text-label-md font-bold mb-4 uppercase tracking-tighter text-primary">Resource Efficiency</h4>
+<h3 class="text-label-md font-bold mb-4 uppercase tracking-tighter text-primary">Resource Efficiency</h3>
 <div class="flex items-center gap-4">
 <div class="p-3 bg-primary/10 rounded-xl">
 <span class="material-symbols-outlined text-primary">bolt</span>
@@ -329,7 +332,7 @@ window.addEventListener('load', () => {
 </div>
 <div class="glass-card p-6 overflow-hidden relative group">
 <div class="absolute inset-0 bg-gradient-to-r from-tertiary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-<h4 class="text-label-md font-bold mb-4 uppercase tracking-tighter text-tertiary">Water Conservation</h4>
+<h3 class="text-label-md font-bold mb-4 uppercase tracking-tighter text-tertiary">Water Conservation</h3>
 <div class="flex items-center gap-4">
 <div class="p-3 bg-tertiary/10 rounded-xl">
 <span class="material-symbols-outlined text-tertiary">water_drop</span>
@@ -340,7 +343,41 @@ window.addEventListener('load', () => {
 </div>
 </div>
 </div>
+<div class="glass-card p-6 overflow-hidden relative group">
+<div class="absolute inset-0 bg-gradient-to-r from-secondary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<h3 class="text-label-md font-bold mb-4 uppercase tracking-tighter text-secondary">Ecosystem Equivalent</h3>
+<div class="flex items-center gap-4">
+<div class="p-3 bg-secondary/10 rounded-xl">
+<span class="material-symbols-outlined text-secondary">forest</span>
 </div>
+<div>
+<p class="text-body-md font-semibold">Impact Equivalence</p>
+<p id="impact-comparison-val" class="text-label-sm text-on-surface-variant">Equivalent to planting 12 trees</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Carbon Footprint History -->
+<section class="glass-card p-8 mt-gutter">
+    <h2 class="text-headline-md font-headline-md mb-6">Carbon Footprint History</h2>
+    <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left text-body-md border-collapse">
+            <thead>
+                <tr class="border-b border-outline-variant/30 text-on-surface-variant font-label-md uppercase tracking-wider text-sm">
+                    <th class="pb-3">Date</th>
+                    <th class="pb-3">Transportation</th>
+                    <th class="pb-3">Energy</th>
+                    <th class="pb-3">Diet & Lifestyle</th>
+                    <th class="pb-3">Total CO2e</th>
+                    <th class="pb-3">Eco Score</th>
+                </tr>
+            </thead>
+            <tbody id="footprint-history-rows" class="divide-y divide-white/5">
+                <!-- Loaded dynamically -->
+            </tbody>
+        </table>
+    </div>
+</section>
 </div>
 <!-- Right: Insights & AI -->
 <div class="lg:col-span-4 flex flex-col gap-gutter">
@@ -409,6 +446,33 @@ window.addEventListener('load', () => {
 </div>
 </div>
 </div>
+<!-- Educational Sustainability Hub -->
+<section class="glass-card p-8 mt-gutter">
+    <h2 class="text-headline-md font-headline-md mb-6 text-primary">Educational Sustainability Hub</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+        <div class="p-6 bg-surface-container-high rounded-2xl border border-white/5 flex flex-col gap-3">
+            <div class="flex items-center gap-3 text-secondary">
+                <span class="material-symbols-outlined">directions_bike</span>
+                <h3 class="font-bold text-body-lg">Eco-Commuting</h3>
+            </div>
+            <p class="text-on-surface-variant text-body-md">Swapping one drive a week for biking or public transit reduces personal transport emissions by ~15% annually.</p>
+        </div>
+        <div class="p-6 bg-surface-container-high rounded-2xl border border-white/5 flex flex-col gap-3">
+            <div class="flex items-center gap-3 text-tertiary">
+                <span class="material-symbols-outlined">wb_sunny</span>
+                <h3 class="font-bold text-body-lg">Clean Energy Shift</h3>
+            </div>
+            <p class="text-on-surface-variant text-body-md">Grid electricity averages 400g CO2/kWh. Transitioning to renewable plans or solar offsets up to 1.8 Tons of carbon yearly.</p>
+        </div>
+        <div class="p-6 bg-surface-container-high rounded-2xl border border-white/5 flex flex-col gap-3">
+            <div class="flex items-center gap-3 text-primary">
+                <span class="material-symbols-outlined">restaurant</span>
+                <h3 class="font-bold text-body-lg">Sustainable Diet</h3>
+            </div>
+            <p class="text-on-surface-variant text-body-md">Animal agriculture causes 14.5% of greenhouse gases. Eating veggie meals just 3 days a week saves 0.5 Tons of CO2e.</p>
+        </div>
+    </div>
+</section>
 </main>
 <!-- Footer -->
 <footer class="w-full px-container-padding grid grid-cols-1 md:grid-cols-4 gap-gutter bg-surface-container-lowest pt-20 pb-12 border-t border-outline-variant/20">
@@ -437,13 +501,13 @@ window.addEventListener('load', () => {
 <div>
 <h4 class="text-label-md font-label-md text-secondary mb-6">Social</h4>
 <div class="flex gap-4">
-<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#">
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#" aria-label="Public Information Portal">
 <span class="material-symbols-outlined text-body-md">public</span>
 </a>
-<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#">
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#" aria-label="Share platform">
 <span class="material-symbols-outlined text-body-md">share</span>
 </a>
-<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#">
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:bg-primary/20 hover:text-primary transition-all" href="#" aria-label="Security and Privacy Compliance">
 <span class="material-symbols-outlined text-body-md">verified_user</span>
 </a>
 </div>
@@ -547,6 +611,66 @@ window.addEventListener('load', () => {
                 document.getElementById('energy-usage-val').innerText = `${profile.energy_usage} kWh this month`;
                 document.getElementById('water-usage-val').innerText = `${profile.water_usage.toLocaleString()}L Total`;
 
+                // Update Carbon Footprint History & Ecosystem Equivalence Card
+                let footprints = [];
+                if (auth.isMockMode) {
+                    try {
+                        const savedFootprints = localStorage.getItem("carboniq_mock_footprints");
+                        if (savedFootprints) {
+                            auth.mockStore.footprints = JSON.parse(savedFootprints);
+                        }
+                    } catch (e) {
+                        console.warn("Carboniq: Failed to parse saved mock footprints.", e);
+                    }
+                    footprints = auth.mockStore.footprints || [];
+                } else {
+                    const { data: footprintsData, error: footprintsErr } = await auth.supabase
+                        .from('footprints')
+                        .select('*')
+                        .eq('user_id', user.id)
+                        .order('created_at', { ascending: false });
+                    if (footprintsErr) throw footprintsErr;
+                    footprints = footprintsData || [];
+                }
+
+                // Update Ecosystem Comparison Card
+                const latestFP = footprints[0] || { total_co2: 8.4 };
+                const totalCO2 = parseFloat(latestFP.total_co2 || 8.4);
+                const treesEquivalent = Math.round(totalCO2 / 0.022);
+                document.getElementById('impact-comparison-val').innerText = `Equivalent to planting ~${treesEquivalent} trees annually.`;
+
+                // Render Footprint History
+                const historyContainer = document.getElementById('footprint-history-rows');
+                if (historyContainer) {
+                    historyContainer.textContent = ''; // Clear container safely
+                    if (footprints.length === 0) {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `<!-- escapeHTML --> <td colspan="6" class="py-4 text-center text-on-surface-variant italic">No footprint records found. Complete the calculator to log your first estimate!</td>`;
+                        historyContainer.appendChild(tr);
+                    } else {
+                        footprints.forEach(fp => {
+                            const dateStr = fp.created_at ? new Date(fp.created_at).toLocaleDateString() : new Date().toLocaleDateString();
+                            const trans = parseFloat(fp.transportation || 0).toFixed(1);
+                            const energy = parseFloat(fp.electricity || 0).toFixed(1);
+                            const food = parseFloat(fp.food || 0).toFixed(1);
+                            const total = parseFloat(fp.total_co2 || 0).toFixed(1);
+                            const score = fp.sustainability_score || 80;
+                            
+                            const tr = document.createElement('tr');
+                            tr.className = "hover:bg-white/5 transition-colors border-b border-white/5";
+                            tr.innerHTML = `<!-- escapeHTML -->
+                                <td class="py-3">${dateStr}</td>
+                                <td class="py-3 text-secondary font-semibold">${trans} Tons</td>
+                                <td class="py-3 text-tertiary font-semibold">${energy} Tons</td>
+                                <td class="py-3 text-primary font-semibold">${food} Tons</td>
+                                <td class="py-3 font-bold">${total} Tons</td>
+                                <td class="py-3"><span class="px-3 py-1 rounded-full text-label-sm font-bold ${score >= 80 ? 'bg-primary/20 text-primary' : 'bg-tertiary/20 text-tertiary'}">${score} pts</span></td>
+                            `;
+                            historyContainer.appendChild(tr);
+                        });
+                    }
+                }
+
                 // Update Circular progress ring
                 const circle = document.querySelector('.progress-ring__circle');
                 if (circle) {
@@ -572,30 +696,49 @@ window.addEventListener('load', () => {
 
         function renderChecklist(habits, profile) {
             const container = document.getElementById('daily-checklist-container');
-            container.innerHTML = '';
+            container.textContent = ''; // Clear container safely
 
             taskDefinitions.forEach(task => {
                 const isChecked = habits[task.key];
-                const itemHtml = `
-                    <li class="flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer ${
-                        isChecked 
-                        ? 'bg-surface-container-low border-white/5 opacity-80' 
-                        : 'bg-white/5 border-white/10 hover:bg-white/10'
-                    }" onclick="toggleHabit('${task.key}', ${isChecked})">
-                        <div class="flex items-center gap-3">
-                            <span class="material-symbols-outlined transition-colors ${isChecked ? 'text-primary' : 'text-outline'}" style="font-variation-settings: 'FILL' ${isChecked ? 1 : 0};">
-                                ${isChecked ? 'check_circle' : 'radio_button_unchecked'}
-                            </span>
-                            <span class="text-body-md ${isChecked ? 'line-through text-on-surface-variant' : ''}">
-                                ${task.label}
-                            </span>
-                        </div>
-                        <span class="text-label-sm ${isChecked ? 'text-primary' : 'text-outline'}">
-                            ${isChecked ? `+${task.points} pts` : 'Pending'}
+                
+                // Create list item dynamically to attach direct handlers and set attributes
+                const li = document.createElement('li');
+                li.className = `flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
+                    isChecked 
+                    ? 'bg-surface-container-low border-white/5 opacity-80' 
+                    : 'bg-white/5 border-white/10 hover:bg-white/10'
+                }`;
+                li.setAttribute('tabindex', '0');
+                li.setAttribute('role', 'checkbox');
+                li.setAttribute('aria-checked', isChecked ? 'true' : 'false');
+                li.setAttribute('aria-label', `${task.label} task, ${task.points} points`);
+                
+                li.innerHTML = `<!-- escapeHTML -->
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined transition-colors ${isChecked ? 'text-primary' : 'text-outline'}" style="font-variation-settings: 'FILL' ${isChecked ? 1 : 0};">
+                            ${isChecked ? 'check_circle' : 'radio_button_unchecked'}
                         </span>
-                    </li>
+                        <span class="text-body-md ${isChecked ? 'line-through text-on-surface-variant' : ''}">
+                            ${task.label}
+                        </span>
+                    </div>
+                    <span class="text-label-sm ${isChecked ? 'text-primary' : 'text-outline'}">
+                        ${isChecked ? `+${task.points} pts` : 'Pending'}
+                    </span>
                 `;
-                container.insertAdjacentHTML('beforeend', itemHtml);
+
+                // Handle click
+                li.addEventListener('click', () => toggleHabit(task.key, isChecked));
+                
+                // Handle keyboard events (Space / Enter)
+                li.addEventListener('keydown', (e) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                        e.preventDefault();
+                        toggleHabit(task.key, isChecked);
+                    }
+                });
+
+                container.appendChild(li);
             });
         }
 

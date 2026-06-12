@@ -158,6 +158,9 @@
     </style>
 </head>
 <body class="font-body-md text-on-surface">
+<!-- Skip to Content Link -->
+<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-on-primary px-4 py-2 rounded-md z-[9999]" href="#main-content">Skip to content</a>
+
 <!-- Cinematic Preloader -->
 <div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
     <div style="text-align: center;">
@@ -209,7 +212,7 @@ window.addEventListener('load', () => {
             Sign In
         </button>
 </nav>
-<main class="max-w-7xl mx-auto px-container-padding py-12">
+<main id="main-content" class="max-w-7xl mx-auto px-container-padding py-12">
 <!-- Hero Title Section -->
 <header class="mb-12">
 <h1 class="font-headline-lg text-headline-lg text-on-surface mb-2 tracking-tight">Smart Analytics <span class="text-primary">&amp;</span> Simulation</h1>
@@ -228,33 +231,33 @@ window.addEventListener('load', () => {
 <div class="flex flex-col p-4 bg-surface-container-high rounded-xl border border-outline-variant/20 hover:border-primary/40 transition-colors cursor-pointer group">
 <div class="flex justify-between items-start mb-2">
 <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">wb_sunny</span>
-<input checked="" class="w-10 h-5 bg-surface-variant rounded-full appearance-none checked:bg-primary relative transition-all cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:left-0.5 checked:before:left-5 before:transition-all" type="checkbox"/>
+<input id="sim-solar" checked="" class="w-10 h-5 bg-surface-variant rounded-full appearance-none checked:bg-primary relative transition-all cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:left-0.5 checked:before:left-5 before:transition-all" type="checkbox"/>
 </div>
-<span class="text-label-md font-label-md text-on-surface">Solar Panels</span>
+<label for="sim-solar" class="text-label-md font-label-md text-on-surface cursor-pointer">Solar Panels</label>
 <span class="text-primary text-label-sm">-1.2 Tons</span>
 </div>
 <div class="flex flex-col p-4 bg-surface-container-high rounded-xl border border-outline-variant/20 hover:border-primary/40 transition-colors cursor-pointer group">
 <div class="flex justify-between items-start mb-2">
 <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">electric_car</span>
-<input class="w-10 h-5 bg-surface-variant rounded-full appearance-none checked:bg-primary relative transition-all cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:left-0.5 checked:before:left-5 before:transition-all" type="checkbox"/>
+<input id="sim-ev" class="w-10 h-5 bg-surface-variant rounded-full appearance-none checked:bg-primary relative transition-all cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:left-0.5 checked:before:left-5 before:transition-all" type="checkbox"/>
 </div>
-<span class="text-label-md font-label-md text-on-surface">Switch to EV</span>
+<label for="sim-ev" class="text-label-md font-label-md text-on-surface cursor-pointer">Switch to EV</label>
 <span class="text-primary text-label-sm">-2.4 Tons</span>
 </div>
 <div class="flex flex-col p-4 bg-surface-container-high rounded-xl border border-outline-variant/20 hover:border-primary/40 transition-colors cursor-pointer group">
 <div class="flex justify-between items-start mb-2">
 <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">eco</span>
-<input checked="" class="w-10 h-5 bg-surface-variant rounded-full appearance-none checked:bg-primary relative transition-all cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:left-0.5 checked:before:left-5 before:transition-all" type="checkbox"/>
+<input id="sim-diet" checked="" class="w-10 h-5 bg-surface-variant rounded-full appearance-none checked:bg-primary relative transition-all cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:left-0.5 checked:before:left-5 before:transition-all" type="checkbox"/>
 </div>
-<span class="text-label-md font-label-md text-on-surface">Plant-based</span>
+<label for="sim-diet" class="text-label-md font-label-md text-on-surface cursor-pointer">Plant-based</label>
 <span class="text-primary text-label-sm">-0.8 Tons</span>
 </div>
 <div class="flex flex-col p-4 bg-surface-container-high rounded-xl border border-outline-variant/20 hover:border-primary/40 transition-colors cursor-pointer group">
 <div class="flex justify-between items-start mb-2">
 <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">thermostat</span>
-<input class="w-10 h-5 bg-surface-variant rounded-full appearance-none checked:bg-primary relative transition-all cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:left-0.5 checked:before:left-5 before:transition-all" type="checkbox"/>
+<input id="sim-stat" class="w-10 h-5 bg-surface-variant rounded-full appearance-none checked:bg-primary relative transition-all cursor-pointer before:content-[''] before:absolute before:w-4 before:h-4 before:bg-white before:rounded-full before:top-0.5 before:left-0.5 checked:before:left-5 before:transition-all" type="checkbox"/>
 </div>
-<span class="text-label-md font-label-md text-on-surface">Smart Stat</span>
+<label for="sim-stat" class="text-label-md font-label-md text-on-surface cursor-pointer">Smart Stat</label>
 <span class="text-primary text-label-sm">-0.4 Tons</span>
 </div>
 </div>
@@ -262,17 +265,17 @@ window.addEventListener('load', () => {
 <div class="space-y-6 mb-12">
 <div class="space-y-3">
 <div class="flex justify-between text-label-md">
-<label class="text-on-surface-variant">Commute Green Ratio</label>
-<span class="text-primary font-bold">65%</span>
+<label for="commute-ratio" class="text-on-surface-variant">Commute Green Ratio</label>
+<span id="commute-ratio-pct" class="text-primary font-bold">65%</span>
 </div>
-<input class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer slider-thumb" max="100" min="0" type="range" value="65"/>
+<input id="commute-ratio" class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer slider-thumb" max="100" min="0" type="range" value="65"/>
 </div>
 <div class="space-y-3">
 <div class="flex justify-between text-label-md">
-<label class="text-on-surface-variant">Renewable Energy Share</label>
-<span class="text-primary font-bold">40%</span>
+<label for="renewable-share" class="text-on-surface-variant">Renewable Energy Share</label>
+<span id="renewable-share-pct" class="text-primary font-bold">40%</span>
 </div>
-<input class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer slider-thumb" max="100" min="0" type="range" value="40"/>
+<input id="renewable-share" class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer slider-thumb" max="100" min="0" type="range" value="40"/>
 </div>
 </div>
 <!-- Result Counter -->
@@ -378,7 +381,7 @@ window.addEventListener('load', () => {
 <span class="material-symbols-outlined text-tertiary text-headline-md">pie_chart</span>
 </div>
 <div>
-<h4 class="text-label-md text-on-surface-variant">Emissions Efficiency</h4>
+<h3 class="text-label-md text-on-surface-variant">Emissions Efficiency</h3>
 <p class="text-headline-md font-headline-md text-on-surface">82% High</p>
 </div>
 </div>
@@ -387,7 +390,7 @@ window.addEventListener('load', () => {
 <span class="material-symbols-outlined text-primary text-headline-md">forest</span>
 </div>
 <div>
-<h4 class="text-label-md text-on-surface-variant">Sequestration Offset</h4>
+<h3 class="text-label-md text-on-surface-variant">Sequestration Offset</h3>
 <p class="text-headline-md font-headline-md text-on-surface">14.2 kg/mo</p>
 </div>
 </div>
@@ -396,7 +399,7 @@ window.addEventListener('load', () => {
 <span class="material-symbols-outlined text-error text-headline-md">warning</span>
 </div>
 <div>
-<h4 class="text-label-md text-on-surface-variant">Anomaly Detected</h4>
+<h3 class="text-label-md text-on-surface-variant">Anomaly Detected</h3>
 <p class="text-headline-md font-headline-md text-on-surface">Heating Spike</p>
 </div>
 </div>
@@ -429,13 +432,13 @@ window.addEventListener('load', () => {
 <div>
 <h5 class="text-secondary text-label-md font-label-md mb-6 uppercase tracking-widest">Social</h5>
 <div class="flex gap-4">
-<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-variant transition-colors group" href="#">
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-variant transition-colors group" href="#" aria-label="Platform Hub">
 <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">hub</span>
 </a>
-<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-variant transition-colors group" href="#">
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-variant transition-colors group" href="#" aria-label="Official Website">
 <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">language</span>
 </a>
-<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-variant transition-colors group" href="#">
+<a class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center hover:bg-surface-variant transition-colors group" href="#" aria-label="Public Statistics">
 <span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">public</span>
 </a>
 </div>
@@ -508,6 +511,23 @@ window.addEventListener('load', () => {
 
         sliders.forEach(s => s.addEventListener('input', updateSimulation));
         checkboxes.forEach(c => c.addEventListener('change', updateSimulation));
+
+        // Update slider values dynamically in the UI
+        const commuteRatio = document.getElementById('commute-ratio');
+        const commuteRatioPct = document.getElementById('commute-ratio-pct');
+        if (commuteRatio && commuteRatioPct) {
+            commuteRatio.addEventListener('input', (e) => {
+                commuteRatioPct.textContent = `${e.target.value}%`;
+            });
+        }
+
+        const renewableShare = document.getElementById('renewable-share');
+        const renewableSharePct = document.getElementById('renewable-share-pct');
+        if (renewableShare && renewableSharePct) {
+            renewableShare.addEventListener('input', (e) => {
+                renewableSharePct.textContent = `${e.target.value}%`;
+            });
+        }
 
         document.addEventListener('DOMContentLoaded', async () => {
             const authorized = await window.carboniqAuth.enforceAuth("Sign in to run sustainability projections and view your predictive carbon roadmap.");

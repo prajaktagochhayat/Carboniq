@@ -166,6 +166,9 @@
     </style>
 </head>
 <body class="font-body-md text-body-md selection:bg-primary/30 selection:text-primary">
+<!-- Skip to Content Link -->
+<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-on-primary px-4 py-2 rounded-md z-[9999]" href="#main-content">Skip to content</a>
+
 <!-- Cinematic Preloader -->
 <div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
     <div style="text-align: center;">
@@ -222,7 +225,7 @@ window.addEventListener('load', () => {
             Sign In
         </button>
 </nav>
-<main class="relative z-10 px-container-padding max-w-7xl mx-auto">
+<main id="main-content" class="relative z-10 px-container-padding max-w-7xl mx-auto">
 <!-- Hero Section -->
 <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center min-h-[870px] py-section-gap">
 <div class="flex flex-col gap-8">
@@ -500,21 +503,22 @@ animate();
 <div class="flex flex-col gap-4">
 <span class="text-label-md font-label-md text-secondary uppercase tracking-widest">Social</span>
 <div class="flex gap-4">
-<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#">
+<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#" aria-label="Global Stewardship Network">
 <span class="material-symbols-outlined">public</span>
 </a>
-<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#">
+<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#" aria-label="Share Carboniq">
 <span class="material-symbols-outlined">share</span>
 </a>
-<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#">
+<a class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:text-tertiary" href="#" aria-label="Sustainability Forums">
 <span class="material-symbols-outlined">forum</span>
 </a>
 </div>
 <div class="mt-4">
+<label for="newsletter-email" class="sr-only">Newsletter Email Address</label>
 <p class="text-label-sm text-on-surface-variant">Subscribe to updates</p>
 <div class="flex mt-2 bg-surface-container rounded-lg p-1 border border-outline-variant/30">
-<input class="bg-transparent border-none text-body-sm focus:ring-0 w-full px-3" placeholder="email@carboniq.io" type="email"/>
-<button class="bg-primary text-on-primary p-2 rounded-md">
+<input id="newsletter-email" class="bg-transparent border-none text-body-sm focus:ring-0 w-full px-3" placeholder="email@carboniq.io" type="email" aria-label="Newsletter Email Address"/>
+<button class="bg-primary text-on-primary p-2 rounded-md" aria-label="Subscribe">
 <span class="material-symbols-outlined text-[18px]">send</span>
 </button>
 </div>

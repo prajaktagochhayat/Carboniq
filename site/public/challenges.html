@@ -161,6 +161,9 @@
     </style>
 </head>
 <body class="font-body-md selection:bg-primary selection:text-on-primary">
+<!-- Skip to Content Link -->
+<a class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-on-primary px-4 py-2 rounded-md z-[9999]" href="#main-content">Skip to content</a>
+
 <!-- Cinematic Preloader -->
 <div id="carboniq-preloader" style="position: fixed; inset: 0; z-index: 9999; background: #04170f; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease; opacity: 1;">
     <div style="text-align: center;">
@@ -215,7 +218,7 @@ window.addEventListener('load', () => {
 </div>
 </nav>
 <!-- Main Content Canvas -->
-<main class="max-w-7xl mx-auto px-container-padding py-section-gap grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<main id="main-content" class="max-w-7xl mx-auto px-container-padding py-section-gap grid grid-cols-1 lg:grid-cols-12 gap-gutter">
 <!-- Left Column: Challenges & Community Goals -->
 <div class="lg:col-span-7 space-y-gutter">
 <!-- Hero Header Section -->
@@ -230,7 +233,7 @@ window.addEventListener('load', () => {
 </div>
 <div class="flex items-center justify-between mb-6">
 <div>
-<h3 class="font-poppins text-headline-md text-primary">Community Reforestation</h3>
+<h2 class="font-poppins text-headline-md text-primary">Community Reforestation</h2>
 <p class="text-body-md text-on-surface-variant">Collective Impact Milestone</p>
 </div>
 <div class="text-right">
@@ -262,7 +265,7 @@ window.addEventListener('load', () => {
 </div>
 <div class="flex-grow">
 <div class="flex justify-between mb-2">
-<h4 class="font-headline-md text-body-lg">Commute Green</h4>
+<h3 class="font-headline-md text-body-lg">Commute Green</h3>
 <span class="text-secondary font-bold">4/5 Days</span>
 </div>
 <div class="h-2 bg-surface-container-highest rounded-full">
@@ -277,7 +280,7 @@ window.addEventListener('load', () => {
 </div>
 <div class="flex-grow">
 <div class="flex justify-between mb-2">
-<h4 class="font-headline-md text-body-lg">Meatless Week</h4>
+<h3 class="font-headline-md text-body-lg">Meatless Week</h3>
 <span class="text-tertiary font-bold">3/7 Days</span>
 </div>
 <div class="h-2 bg-surface-container-highest rounded-full">
@@ -292,7 +295,7 @@ window.addEventListener('load', () => {
 </div>
 <div class="flex-grow">
 <div class="flex justify-between mb-2">
-<h4 class="font-headline-md text-body-lg">Vampire Power Cut</h4>
+<h3 class="font-headline-md text-body-lg">Vampire Power Cut</h3>
 <span class="text-secondary font-bold">6/7 Days</span>
 </div>
 <div class="h-2 bg-surface-container-highest rounded-full">
@@ -308,7 +311,7 @@ window.addEventListener('load', () => {
 <!-- Global Leaderboard -->
 <section class="glass-card rounded-3xl overflow-hidden border-primary/20">
 <div class="p-8 pb-4 border-b border-white/5 bg-white/5">
-<h3 class="font-poppins text-headline-md text-primary">Global Leaders</h3>
+<h2 class="font-poppins text-headline-md text-primary">Global Leaders</h2>
 <p class="text-body-md text-on-surface-variant">Top contributors this cycle</p>
 </div>
 <div class="p-6 space-y-4">
@@ -321,14 +324,14 @@ window.addEventListener('load', () => {
 </div>
 <div class="p-6 pt-0">
 <button id="view-standings-btn" class="w-full py-4 glass-card rounded-2xl font-label-md text-label-md hover:bg-white/10 flex justify-center items-center gap-2">
-                        View Full Standings <span class="material-symbols-outlined">expand_more</span>
+                        <span id="view-standings-text">View Full Standings</span> <span id="view-standings-icon" class="material-symbols-outlined">expand_more</span>
 </button>
 </div>
 </section>
 <!-- Badges Showcase -->
 <section class="glass-card p-8 rounded-3xl">
 <div class="flex items-center justify-between mb-8">
-<h3 class="font-poppins text-headline-md text-primary">Eco-Badges</h3>
+<h2 class="font-poppins text-headline-md text-primary">Eco-Badges</h2>
 <span class="text-label-md text-on-surface-variant">12 / 48 Earned</span>
 </div>
 <div class="grid grid-cols-3 gap-4">
@@ -486,8 +489,8 @@ window.addEventListener('load', () => {
             const extraContainer = document.getElementById('extra-leaderboard-ranks');
             if (!container || !extraContainer) return;
 
-            container.innerHTML = '';
-            extraContainer.innerHTML = '';
+            container.textContent = '';
+            extraContainer.textContent = '';
 
             profiles.forEach((profile, index) => {
                 const rank = index + 1;
@@ -550,12 +553,16 @@ window.addEventListener('load', () => {
             const extraRanks = document.getElementById('extra-leaderboard-ranks');
             if (viewStandingsBtn && extraRanks) {
                 viewStandingsBtn.addEventListener('click', () => {
+                    const textEl = document.getElementById('view-standings-text');
+                    const iconEl = document.getElementById('view-standings-icon');
                     if (extraRanks.style.display === 'none') {
                         extraRanks.style.display = 'block';
-                        viewStandingsBtn.innerHTML = `Hide Standings <span class="material-symbols-outlined">expand_less</span>`;
+                        if (textEl) textEl.textContent = 'Hide Standings';
+                        if (iconEl) iconEl.textContent = 'expand_less';
                     } else {
                         extraRanks.style.display = 'none';
-                        viewStandingsBtn.innerHTML = `View Full Standings <span class="material-symbols-outlined">expand_more</span>`;
+                        if (textEl) textEl.textContent = 'View Full Standings';
+                        if (iconEl) iconEl.textContent = 'expand_more';
                     }
                 });
             }

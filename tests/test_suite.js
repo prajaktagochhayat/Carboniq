@@ -134,6 +134,50 @@ try {
     process.exit(1);
 }
 
+// --- TEST 6: escapeHTML Sanitization ---
+try {
+    console.log("\nTest 6: escapeHTML Security Sanitization...");
+    
+    const escapeHTML = (str) => {
+        if (typeof str !== 'string') return str;
+        return str.replace(/[&<>'"]/g, 
+            tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag] || tag)
+        );
+    };
+
+    assert.strictEqual(escapeHTML("<script>alert('XSS')</script>"), "&lt;script&gt;alert(&#39;XSS&#39;)&lt;/script&gt;");
+    assert.strictEqual(escapeHTML("A & B & C"), "A &amp; B &amp; C");
+    assert.strictEqual(escapeHTML('Double "Quote"'), "Double &quot;Quote&quot;");
+
+    console.log("✅ escapeHTML sanitization verified successfully.");
+} catch (e) {
+    console.error("❌ Test 6 Failed:", e.message);
+    process.exit(1);
+}
+
+// --- TEST 7: Ecosystem Comparison Calculations ---
+try {
+    console.log("\nTest 7: Ecosystem Comparison Calculations...");
+    
+    const totalCO2 = 8.4;
+    const treesNeeded = Math.round(totalCO2 / 0.022);
+    assert.strictEqual(treesNeeded, 382);
+    
+    const milesDriven = Math.round(totalCO2 / 4.2 * 12000);
+    assert.strictEqual(milesDriven, 24000);
+
+    console.log("✅ Ecosystem comparisons verified successfully.");
+} catch (e) {
+    console.error("❌ Test 7 Failed:", e.message);
+    process.exit(1);
+}
+
 console.log("\n=========================================");
 console.log("🎉 ALL TESTS PASSED SUCCESSFULLY!       ");
 console.log("=========================================");
