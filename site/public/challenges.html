@@ -429,56 +429,8 @@ window.addEventListener('load', () => {
             if (!user) return;
 
             try {
-                let currentUserProfile = {};
-                let allProfiles = [];
-
-                if (auth.isMockMode) {
-                    try {
-                        const savedProfile = localStorage.getItem("carboniq_mock_profile");
-                        if (savedProfile) {
-                            auth.mockStore.profile = JSON.parse(savedProfile);
-                        }
-                    } catch (e) {
-                        console.warn("Carboniq: Failed to parse saved mock profile.", e);
-                    }
-                    currentUserProfile = auth.mockStore.profile;
-                    currentUserProfile.id = user.id;
-
-                    // Create mock profiles list
-                    allProfiles = [
-                        { id: "user-1", username: "Elena R.", co2_offset: -840, active_streak: 32, eco_score: 98 },
-                        { id: "user-2", username: "Mark D.", co2_offset: -780, active_streak: 15, eco_score: 94 },
-                        { id: "user-3", username: "Sarah Jenkins", co2_offset: -720, active_streak: 28, eco_score: 92 },
-                        { id: "user-4", username: "Marcus Chen", co2_offset: -710, active_streak: 22, eco_score: 91 },
-                        { id: "user-5", username: "Alex Mercer", co2_offset: -695, active_streak: 19, eco_score: 90 },
-                        { id: "user-6", username: "Diana Prince", co2_offset: -690, active_streak: 20, eco_score: 89 },
-                        currentUserProfile
-                    ];
-                } else {
-                    // Fetch all profiles from Supabase to sort them
-                    const { data: profiles, error } = await auth.supabase
-                        .from('profiles')
-                        .select('*')
-                        .order('eco_score', { ascending: false });
-
-                    if (error) throw error;
-                    allProfiles = profiles;
-                    
-                    currentUserProfile = profiles.find(p => p.id === user.id) || {
-                        id: user.id,
-                        username: "You",
-                        eco_score: 80,
-                        co2_offset: 0,
-                        active_streak: 0
-                    };
-                }
-
-                // Sort all profiles by eco_score descending
-                allProfiles.sort((a, b) => b.eco_score - a.eco_score);
-
-                // Render leaderboard
-                renderLeaderboard(allProfiles, user.id);
-
+                const leaderboard = await window.carboniqService.getLeaderboard(user.id);
+                renderLeaderboard(leaderboard, user.id);
             } catch (err) {
                 console.error("Error loading challenges data:", err);
             }

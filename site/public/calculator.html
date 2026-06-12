@@ -276,7 +276,7 @@ window.addEventListener('load', () => {
 <div>
 <label for="mileage" class="block text-headline-md font-headline-md text-primary mb-4">Annual Road Travel</label>
 <div class="flex items-center gap-6">
-<input class="flex-grow" id="mileage" max="50000" min="0" step="500" type="range" value="12000" aria-label="Annual Road Travel Mileage Slider"/>
+<input class="flex-grow" id="mileage" max="50000" min="0" step="500" type="range" value="12000" aria-label="Annual Road Travel Mileage Slider" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="12000"/>
 <span class="text-headline-md font-bold text-tertiary min-w-[120px] text-right"><span id="mileage-val">12,000</span> <span class="text-label-sm">mi</span></span>
 </div>
 </div>
@@ -316,7 +316,7 @@ window.addEventListener('load', () => {
 <div>
 <label for="energy" class="block text-headline-md font-headline-md text-primary mb-4">Monthly Electricity Bill</label>
 <div class="flex items-center gap-6">
-<input class="flex-grow" id="energy" max="500" min="0" step="10" type="range" value="120" aria-label="Monthly Electricity Bill Slider"/>
+<input class="flex-grow" id="energy" max="500" min="0" step="10" type="range" value="120" aria-label="Monthly Electricity Bill Slider" aria-valuemin="0" aria-valuemax="500" aria-valuenow="120"/>
 <span class="text-headline-md font-bold text-tertiary min-w-[100px] text-right">$<span id="energy-val">120</span></span>
 </div>
 </div>
@@ -532,53 +532,36 @@ window.addEventListener('load', () => {
                 try {
                     const auth = window.carboniqAuth;
                     const user = await auth.getCurrentUser();
+                    const userId = user ? user.id : null;
                     
-                    if (auth.isMockMode || !user) {
-                        // Mock Mode or Unauthenticated Fallback: Save to local store
-                        saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, finalFoodCO2, electricityBill, isRecycler);
-                    } else {
-                        // Supabase Mode
-                        try {
-                            const { error: insertErr } = await auth.supabase
-                                .from('footprints')
-                                .insert({
-                                    user_id: user.id,
-                                    transportation: parseFloat(travelCO2.toFixed(2)),
-                                    electricity: parseFloat(finalEnergyCO2.toFixed(2)),
-                                    food: parseFloat(finalFoodCO2.toFixed(2)),
-                                    shopping: 0.5,
-                                    water: parseFloat((isRecycler ? 0.1 : 0.3).toFixed(2)),
-                                    lifestyle: 0.5,
-                                    total_co2: parseFloat(total_co2.toFixed(2)),
-                                    sustainability_score: sustainability_score
-                                });
-                            if (insertErr) throw insertErr;
-
-                            const { error: profileErr } = await auth.supabase
-                                .from('profiles')
-                                .update({
-                                    eco_score: sustainability_score,
-                                    co2_offset: Math.round(-total_co2 * 83),
-                                    energy_usage: Math.round(electricityBill * 4),
-                                    water_usage: isRecycler ? 1000 : 1300
-                                })
-                                .eq('id', user.id);
-                            if (profileErr) throw profileErr;
-                        } catch (supabaseError) {
-                            console.warn("Carboniq: Supabase write failed. Falling back to Mock Sandbox storage.", supabaseError);
-                            auth.isMockMode = true; // Fallback to mock mode dynamically
-                            saveToMockStore(auth, sustainability_score, total_co2, travelCO2, finalEnergyCO2, finalFoodCO2, electricityBill, isRecycler);
-                        }
+                    // Input Validation checks using security validator schemas
+                    const mileageValidation = window.carboniqSecurity.schemas.float(mileage, 0, 1000000);
+                    const electricityValidation = window.carboniqSecurity.schemas.float(electricityBill, 0, 10000);
+                    const flightsValidation = window.carboniqSecurity.schemas.integer(flights, 0, 1000);
+                    
+                    if (!mileageValidation.success || !electricityValidation.success || !flightsValidation.success) {
+                        throw new Error("Invalid inputs detected. Please check your data ranges.");
                     }
                     
+                    await window.carboniqService.saveFootprint(userId, {
+                        transportation: travelCO2,
+                        electricity: finalEnergyCO2,
+                        food: finalFoodCO2,
+                        total_co2: total_co2,
+                        sustainability_score: sustainability_score,
+                        electricity_bill: electricityBill,
+                        is_recycler: isRecycler
+                    });
+                    
+                    window.carboniqToast.show("Footprint calculated and saved successfully!", "success");
                     nextBtn.textContent = "Success!";
                     setTimeout(() => {
                         window.location.href = "dashboard.html";
                     }, 1000);
                 } catch (err) {
-                    console.error("Error saving footprints:", err);
+                    window.carboniqSecurity.log(err.message, "error");
                     nextBtn.textContent = "Error: " + err.message;
-                    alert("Error saving footprints: " + err.message + "\nStack: " + err.stack);
+                    window.carboniqToast.show("Error saving: " + err.message, "error");
                     nextBtn.disabled = false;
                 }
             }
@@ -644,6 +627,7 @@ window.addEventListener('load', () => {
         const mileageVal = document.getElementById('mileage-val');
         mileageInput.addEventListener('input', (e) => {
             mileageVal.innerText = Number(e.target.value).toLocaleString();
+            mileageInput.setAttribute('aria-valuenow', e.target.value);
             updateLiveCO2();
         });
 
@@ -651,6 +635,7 @@ window.addEventListener('load', () => {
         const energyVal = document.getElementById('energy-val');
         energyInput.addEventListener('input', (e) => {
             energyVal.innerText = e.target.value;
+            energyInput.setAttribute('aria-valuenow', e.target.value);
             updateLiveCO2();
         });
 

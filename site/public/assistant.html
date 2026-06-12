@@ -452,69 +452,30 @@ window.addEventListener('load', () => {
 
             // If empty, fetch from database or initialize
             if (!sessions || sessions.length === 0) {
-                if (auth.isMockMode) {
+                const dbMessages = await window.carboniqService.loadChatSessions(user.id);
+                if (dbMessages && dbMessages.length > 0) {
+                    sessions = [
+                        {
+                            id: "session-imported",
+                            title: "Imported History",
+                            messages: dbMessages.map(m => ({ role: m.role, content: m.content }))
+                        }
+                    ];
+                    activeSessionId = "session-imported";
+                } else {
+                    const defaultMsg = "Hello! I am your Carboniq AI Assistant. I'm here to help you navigate your journey toward digital and physical environmental stewardship. How can I assist you today?";
+                    await window.carboniqService.saveChatMessage(user.id, 'assistant', defaultMsg);
                     sessions = [
                         {
                             id: "session-default",
                             title: "Welcome Chat",
-                            messages: [...auth.mockStore.chat_history]
+                            messages: [{ role: 'assistant', content: defaultMsg }]
                         }
                     ];
                     activeSessionId = "session-default";
-                    saveSessions(user.id);
-                } else {
-                    // Supabase Mode
-                    try {
-                        const { data, error } = await auth.supabase
-                            .from('chat_history')
-                            .select('*')
-                            .eq('user_id', user.id)
-                            .order('created_at', { ascending: true });
-                        
-                        if (error) throw error;
-
-                        if (data && data.length > 0) {
-                            sessions = [
-                                {
-                                    id: "session-imported",
-                                    title: "Imported History",
-                                    messages: data.map(m => ({ role: m.role, content: m.content }))
-                                }
-                            ];
-                            activeSessionId = "session-imported";
-                        } else {
-                            // Insert initial message to Supabase
-                            const initialMsg = {
-                                user_id: user.id,
-                                role: 'assistant',
-                                content: "Hello! I am your Carboniq AI Assistant. I'm here to help you navigate your journey toward digital and physical environmental stewardship. How can I assist you today?"
-                            };
-                            await auth.supabase.from('chat_history').insert(initialMsg);
-                            
-                            sessions = [
-                                {
-                                    id: "session-default",
-                                    title: "Welcome Chat",
-                                    messages: [{ role: 'assistant', content: initialMsg.content }]
-                                }
-                            ];
-                            activeSessionId = "session-default";
-                        }
-                        saveSessions(user.id);
-                    } catch (err) {
-                        console.error("Error syncing with Supabase chat history, defaulting to mock sessions:", err);
-                        sessions = [
-                            {
-                                id: "session-default",
-                                title: "Welcome Chat",
-                                messages: [{ role: "assistant", content: "Hello! I am your Carboniq AI Assistant. Ask me how you can reduce your carbon footprint today." }]
-                            }
-                        ];
-                        activeSessionId = "session-default";
-                    }
                 }
+                saveSessions(user.id);
             } else {
-                // Determine active session
                 activeSessionId = sessions[0].id;
             }
 
@@ -573,6 +534,13 @@ window.addEventListener('load', () => {
                 const text = chatInput.value.trim();
                 if (!text) return;
 
+                // Validate input length using security schemas
+                const validation = window.carboniqSecurity.schemas.string(text, 1, 1000);
+                if (!validation.success) {
+                    window.carboniqToast.show(validation.error, "error");
+                    return;
+                }
+
                 chatInput.value = '';
                 
                 const auth = window.carboniqAuth;
@@ -597,16 +565,8 @@ window.addEventListener('load', () => {
                 renderSessionsSidebar();
                 renderActiveSessionChat();
 
-                // Save user message to database in background
-                if (!auth.isMockMode) {
-                    auth.supabase.from('chat_history').insert({
-                        user_id: user.id,
-                        role: 'user',
-                        content: text
-                    }).then(({ error }) => {
-                        if (error) console.warn("Supabase chat write error:", error);
-                    });
-                }
+                // Save user message to database
+                await window.carboniqService.saveChatMessage(user.id, 'user', text);
 
                 // Show typing indicator
                 typingIndicator.classList.remove('hidden');
@@ -627,23 +587,15 @@ window.addEventListener('load', () => {
                         saveSessions(user.id);
                         renderActiveSessionChat();
 
-                        // Save assistant message to database in background
-                        if (!auth.isMockMode) {
-                            auth.supabase.from('chat_history').insert({
-                                user_id: user.id,
-                                role: 'assistant',
-                                content: smartReply
-                            }).then(({ error }) => {
-                                if (error) console.warn("Supabase chat write error:", error);
-                            });
-                        }
+                        // Save assistant message to database
+                        await window.carboniqService.saveChatMessage(user.id, 'assistant', smartReply);
                     } catch (innerErr) {
                         console.error("Error in AI response generation:", innerErr);
                     }
                 }, 1200);
             } catch (err) {
-                console.error("Error handling send message:", err);
-                alert("Error sending message: " + err.message);
+                window.carboniqSecurity.log(err.message, "error");
+                window.carboniqToast.show("Error sending message: " + err.message, "error");
             }
         }
 

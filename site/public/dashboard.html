@@ -353,10 +353,66 @@ window.addEventListener('load', () => {
 <div>
 <p class="text-body-md font-semibold">Impact Equivalence</p>
 <p id="impact-comparison-val" class="text-label-sm text-on-surface-variant">Equivalent to planting 12 trees</p>
+<p id="km-avoided-val" class="text-[11px] text-primary mt-1">⚡ Avoided 850 km of driving</p>
 </div>
 </div>
 </div>
 </div>
+
+<!-- Personalized Reduction Plan -->
+<section class="glass-card p-8 mt-gutter">
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-headline-md font-headline-md">Personalized Reduction Plan</h2>
+            <p class="text-label-md text-on-surface-variant">Tailored tasks based on your emissions footprint</p>
+        </div>
+        <span class="px-3 py-1 bg-primary/20 text-primary rounded-full text-label-sm font-bold uppercase tracking-wider">AI Curated</span>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- High Impact Card -->
+        <div class="p-6 bg-surface-container-high rounded-2xl border-l-4 border-red-400 flex flex-col justify-between h-48 hover:scale-[1.02] transition-transform duration-300">
+            <div>
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-xs font-bold text-red-400 uppercase tracking-widest">High Impact</span>
+                    <span class="text-label-sm text-on-surface-variant">-1.8 Tons CO2</span>
+                </div>
+                <h3 class="font-bold text-body-lg text-on-surface">Renewable Switch</h3>
+                <p class="text-label-sm text-on-surface-variant mt-2">Transition household electric supply to renewable energy providers.</p>
+            </div>
+            <button id="plan-action-1" class="mt-4 py-2 w-full bg-red-400/20 text-red-400 rounded-xl text-label-sm font-bold hover:bg-red-400/35 transition-colors">
+                Mark Complete (+40 pts)
+            </button>
+        </div>
+        <!-- Medium Impact Card -->
+        <div class="p-6 bg-surface-container-high rounded-2xl border-l-4 border-orange-400 flex flex-col justify-between h-48 hover:scale-[1.02] transition-transform duration-300">
+            <div>
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-xs font-bold text-orange-400 uppercase tracking-widest">Medium Impact</span>
+                    <span class="text-label-sm text-on-surface-variant">-0.6 Tons CO2</span>
+                </div>
+                <h3 class="font-bold text-body-lg text-on-surface">Transit Swap</h3>
+                <p class="text-label-sm text-on-surface-variant mt-2">Swap 2 weekly commutes from single-occupancy driving to public transit.</p>
+            </div>
+            <button id="plan-action-2" class="mt-4 py-2 w-full bg-orange-400/20 text-orange-400 rounded-xl text-label-sm font-bold hover:bg-orange-400/35 transition-colors">
+                Mark Complete (+25 pts)
+            </button>
+        </div>
+        <!-- Quick Win Card -->
+        <div class="p-6 bg-surface-container-high rounded-2xl border-l-4 border-primary flex flex-col justify-between h-48 hover:scale-[1.02] transition-transform duration-300">
+            <div>
+                <div class="flex justify-between items-start mb-2">
+                    <span class="text-xs font-bold text-primary uppercase tracking-widest">Quick Win</span>
+                    <span class="text-label-sm text-on-surface-variant">-0.1 Tons CO2</span>
+                </div>
+                <h3 class="font-bold text-body-lg text-on-surface">Standby Vampire</h3>
+                <p class="text-label-sm text-on-surface-variant mt-2">Unplug phantom load energy suckers like chargers and TV consoles overnight.</p>
+            </div>
+            <button id="plan-action-3" class="mt-4 py-2 w-full bg-primary/20 text-primary rounded-xl text-label-sm font-bold hover:bg-primary/35 transition-colors">
+                Mark Complete (+15 pts)
+            </button>
+        </div>
+    </div>
+</section>
 <!-- Carbon Footprint History -->
 <section class="glass-card p-8 mt-gutter">
     <h2 class="text-headline-md font-headline-md mb-6">Carbon Footprint History</h2>
@@ -381,6 +437,28 @@ window.addEventListener('load', () => {
 </div>
 <!-- Right: Insights & AI -->
 <div class="lg:col-span-4 flex flex-col gap-gutter">
+<!-- Goal Tracking -->
+<div class="glass-card p-6">
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-label-md font-bold uppercase tracking-widest text-primary">Goal Tracking</h2>
+        <span class="text-label-sm text-on-surface-variant" id="goal-target-lbl">Target: 4.0 Tons</span>
+    </div>
+    <div class="space-y-4">
+        <div>
+            <div class="flex justify-between text-body-md mb-2">
+                <span>Annual Carbon Target</span>
+                <span class="font-bold text-tertiary" id="goal-progress-percent">75% Achieved</span>
+            </div>
+            <div class="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+                <div class="bg-tertiary h-full rounded-full transition-all duration-1000" id="goal-progress-bar" style="width: 75%;"></div>
+            </div>
+        </div>
+        <div class="text-[11px] text-on-surface-variant italic leading-normal">
+            🏁 You are currently on track to reach your annual Net Zero milestone of 4.0 Tons CO2e.
+        </div>
+    </div>
+</div>
+
 <!-- Daily Checklist -->
 <div class="glass-card p-6">
 <h2 class="text-headline-md font-headline-md mb-6">Daily Checklist</h2>
@@ -405,10 +483,32 @@ window.addEventListener('load', () => {
 </div>
 </div>
 <div class="mt-4 pt-4 border-t border-tertiary/10 flex justify-end">
-<button class="text-tertiary text-label-sm font-bold flex items-center gap-2 hover:translate-x-1 transition-transform">
+<a href="assistant.html" class="text-tertiary text-label-sm font-bold flex items-center gap-2 hover:translate-x-1 transition-transform">
                             Full Analysis <span class="material-symbols-outlined text-sm">arrow_forward</span>
-</button>
+</a>
 </div>
+</div>
+
+<!-- Fact of the Day -->
+<div class="glass-card p-6 bg-gradient-to-br from-surface-container to-surface-container-high border border-white/5">
+    <div class="flex items-center gap-2 text-secondary mb-3">
+        <span class="material-symbols-outlined">lightbulb</span>
+        <h3 class="text-label-md font-bold uppercase tracking-widest">Fact of the Day</h3>
+    </div>
+    <p id="fact-of-the-day-text" class="text-body-md leading-relaxed text-on-background">
+        "Did you know? Swapping just one flight a year for train travel can reduce your transport emissions by up to 90% per kilometer."
+    </p>
+</div>
+
+<!-- Dynamic Eco-Badges Showcase -->
+<div class="glass-card p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-label-md font-bold uppercase tracking-widest text-primary">Eco-Badges</h2>
+        <span class="text-label-sm text-on-surface-variant" id="badges-count-lbl">0 / 4 Unlocked</span>
+    </div>
+    <div class="grid grid-cols-2 gap-4" id="badges-container">
+        <!-- Badges dynamically rendered as unlocked/locked -->
+    </div>
 </div>
 <!-- Quick Impact Stats -->
 <div class="glass-card p-6 overflow-hidden">
@@ -530,76 +630,25 @@ window.addEventListener('load', () => {
             });
         });
 
+        // Educational facts rotation logic
+        const facts = [
+            "Swapping one flight a year for train travel can reduce your transport emissions by up to 90% per kilometer.",
+            "Reducing household heating thermostat by just 1 degree Celsius saves up to 10% on energy bills and carbon emissions.",
+            "Switching to veggie meals for 3 days a week saves approximately 0.5 Tons of carbon emissions annually.",
+            "Phantom energy from standby appliances accounts for up to 10% of household electricity bills."
+        ];
+
         // Dynamic Loading and Database Sync
         async function loadDashboard() {
             const auth = window.carboniqAuth;
             const user = await auth.getCurrentUser();
             if (!user) return;
 
-            let profile = {};
-            let habits = {};
-
             try {
-                if (auth.isMockMode) {
-                    // Load from local store or defaults
-                    try {
-                        const savedProfile = localStorage.getItem("carboniq_mock_profile");
-                        if (savedProfile) {
-                            auth.mockStore.profile = JSON.parse(savedProfile);
-                        }
-                    } catch (e) {
-                        console.warn("Carboniq: Failed to parse saved mock profile.", e);
-                    }
-                    profile = auth.mockStore.profile;
-
-                    try {
-                        const savedHabits = localStorage.getItem("carboniq_mock_habits");
-                        if (savedHabits) {
-                            auth.mockStore.habits = JSON.parse(savedHabits);
-                        }
-                    } catch (e) {
-                        console.warn("Carboniq: Failed to parse saved mock habits.", e);
-                    }
-                    habits = auth.mockStore.habits;
-                } else {
-                    // Fetch real profile from Supabase
-                    const { data: profileData, error: profileErr } = await auth.supabase
-                        .from('profiles')
-                        .select('*')
-                        .eq('id', user.id)
-                        .single();
-                    if (profileErr) throw profileErr;
-                    profile = profileData;
-
-                    // Fetch today's habits
-                    const { data: habitsData, error: habitsErr } = await auth.supabase
-                        .from('daily_habits')
-                        .select('*')
-                        .eq('user_id', user.id)
-                        .eq('date', new Date().toISOString().split('T')[0])
-                        .maybeSingle();
-
-                    if (habitsErr) throw habitsErr;
-                    
-                    if (!habitsData) {
-                        // Create default row for today
-                        const { data: newHabits, error: insertErr } = await auth.supabase
-                            .from('daily_habits')
-                            .insert({
-                                user_id: user.id,
-                                recycle_paper: false,
-                                public_transit: false,
-                                standby_devices: false,
-                                veggie_meal: false
-                            })
-                            .select()
-                            .single();
-                        if (insertErr) throw insertErr;
-                        habits = newHabits;
-                    } else {
-                        habits = habitsData;
-                    }
-                }
+                // Use centralized Decoupled Service Layer
+                const profile = await window.carboniqService.getProfile(user.id);
+                const habits = await window.carboniqService.getTodayHabits(user.id);
+                const footprints = await window.carboniqService.getFootprints(user.id);
 
                 // Update Overview Cards
                 document.getElementById('eco-score-val').innerText = `${profile.eco_score}/100`;
@@ -612,32 +661,17 @@ window.addEventListener('load', () => {
                 document.getElementById('water-usage-val').innerText = `${profile.water_usage.toLocaleString()}L Total`;
 
                 // Update Carbon Footprint History & Ecosystem Equivalence Card
-                let footprints = [];
-                if (auth.isMockMode) {
-                    try {
-                        const savedFootprints = localStorage.getItem("carboniq_mock_footprints");
-                        if (savedFootprints) {
-                            auth.mockStore.footprints = JSON.parse(savedFootprints);
-                        }
-                    } catch (e) {
-                        console.warn("Carboniq: Failed to parse saved mock footprints.", e);
-                    }
-                    footprints = auth.mockStore.footprints || [];
-                } else {
-                    const { data: footprintsData, error: footprintsErr } = await auth.supabase
-                        .from('footprints')
-                        .select('*')
-                        .eq('user_id', user.id)
-                        .order('created_at', { ascending: false });
-                    if (footprintsErr) throw footprintsErr;
-                    footprints = footprintsData || [];
-                }
-
-                // Update Ecosystem Comparison Card
                 const latestFP = footprints[0] || { total_co2: 8.4 };
                 const totalCO2 = parseFloat(latestFP.total_co2 || 8.4);
                 const treesEquivalent = Math.round(totalCO2 / 0.022);
                 document.getElementById('impact-comparison-val').innerText = `Equivalent to planting ~${treesEquivalent} trees annually.`;
+                
+                // Add additional green avoided driving miles equivalent
+                const kmAvoided = Math.round(Math.abs(profile.co2_offset) / 0.17);
+                const kmElement = document.getElementById('km-avoided-val');
+                if (kmElement) {
+                    kmElement.innerText = `⚡ Avoided ~${kmAvoided} km of auto driving.`;
+                }
 
                 // Render Footprint History
                 const historyContainer = document.getElementById('footprint-history-rows');
@@ -679,8 +713,30 @@ window.addEventListener('load', () => {
                     circle.style.strokeDashoffset = offset;
                 }
 
+                // Render Goal progress
+                const goalProgressPercent = document.getElementById('goal-progress-percent');
+                const goalProgressBar = document.getElementById('goal-progress-bar');
+                if (goalProgressPercent && goalProgressBar) {
+                    const progress = Math.max(0, Math.min(100, Math.round((1 - (totalCO2 / 15)) * 100)));
+                    goalProgressPercent.innerText = `${progress}% Achieved`;
+                    goalProgressBar.style.width = `${progress}%`;
+                }
+
                 // Render Checklist Tasks
                 renderChecklist(habits, profile);
+
+                // Render Dynamic Badges
+                renderBadges(profile);
+
+                // Check completed plan actions
+                checkCompletedPlanActions(user.id);
+
+                // Educational Fact of the day rotation
+                const dayIndex = new Date().getDay() % facts.length;
+                const factElement = document.getElementById('fact-of-the-day-text');
+                if (factElement) {
+                    factElement.innerText = `"${facts[dayIndex]}"`;
+                }
 
             } catch (err) {
                 console.error("Error loading dashboard data:", err);
@@ -701,7 +757,6 @@ window.addEventListener('load', () => {
             taskDefinitions.forEach(task => {
                 const isChecked = habits[task.key];
                 
-                // Create list item dynamically to attach direct handlers and set attributes
                 const li = document.createElement('li');
                 li.className = `flex items-center justify-between p-3 rounded-lg border transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none ${
                     isChecked 
@@ -750,66 +805,133 @@ window.addEventListener('load', () => {
             const newValue = !currentValue;
             
             try {
-                if (auth.isMockMode) {
-                    auth.mockStore.habits[key] = newValue;
-                    localStorage.setItem("carboniq_mock_habits", JSON.stringify(auth.mockStore.habits));
-                    
-                    // Increment profile streak / points if newly checked
-                    if (newValue) {
-                        auth.mockStore.profile.eco_score = Math.min(100, auth.mockStore.profile.eco_score + 2);
-                        auth.mockStore.profile.active_streak += 1;
-                    } else {
-                        auth.mockStore.profile.eco_score = Math.max(0, auth.mockStore.profile.eco_score - 2);
-                        auth.mockStore.profile.active_streak = Math.max(0, auth.mockStore.profile.active_streak - 1);
-                    }
-                    localStorage.setItem("carboniq_mock_profile", JSON.stringify(auth.mockStore.profile));
-                } else {
-                    // Update in Supabase
-                    try {
-                        const { error: habitErr } = await auth.supabase
-                            .from('daily_habits')
-                            .update({ [key]: newValue })
-                            .eq('user_id', user.id)
-                            .eq('date', new Date().toISOString().split('T')[0]);
-                        if (habitErr) throw habitErr;
-
-                        // Fetch current profile points to update
-                        const { data: profile } = await auth.supabase.from('profiles').select('eco_score, active_streak').eq('id', user.id).single();
-                        let newScore = profile.eco_score;
-                        let newStreak = profile.active_streak;
-                        
-                        if (newValue) {
-                            newScore = Math.min(100, newScore + 2);
-                            newStreak += 1;
-                        } else {
-                            newScore = Math.max(0, newScore - 2);
-                            newStreak = Math.max(0, newStreak - 1);
-                        }
-
-                        await auth.supabase
-                            .from('profiles')
-                            .update({ eco_score: newScore, active_streak: newStreak })
-                            .eq('id', user.id);
-                    } catch (supabaseError) {
-                        console.warn("Carboniq: Supabase write failed during habit toggle. Falling back to local storage.", supabaseError);
-                        auth.isMockMode = true; // Fallback to mock mode dynamically
-                        
-                        // Execute local fallback logic
-                        auth.mockStore.habits[key] = newValue;
-                        localStorage.setItem("carboniq_mock_habits", JSON.stringify(auth.mockStore.habits));
-                        if (newValue) {
-                            auth.mockStore.profile.eco_score = Math.min(100, auth.mockStore.profile.eco_score + 2);
-                            auth.mockStore.profile.active_streak += 1;
-                        } else {
-                            auth.mockStore.profile.eco_score = Math.max(0, auth.mockStore.profile.eco_score - 2);
-                            auth.mockStore.profile.active_streak = Math.max(0, auth.mockStore.profile.active_streak - 1);
-                        }
-                        localStorage.setItem("carboniq_mock_profile", JSON.stringify(auth.mockStore.profile));
-                    }
-                }
+                const { habits, profile } = await window.carboniqService.updateTodayHabit(user.id, key, newValue);
+                window.carboniqToast.show(`${newValue ? 'Completed' : 'Reset'} habit task: ${key.replace('_', ' ')}`, "success");
                 loadDashboard();
             } catch (err) {
                 console.error("Error toggling habit:", err);
+                window.carboniqToast.show("Error saving habit: " + err.message, "error");
+            }
+        }
+
+        function renderBadges(profile) {
+            const badgesContainer = document.getElementById('badges-container');
+            const badgesCountLbl = document.getElementById('badges-count-lbl');
+            if (!badgesContainer) return;
+
+            const badgeDefs = [
+                {
+                    id: 'green_beginner',
+                    title: 'Green Beginner',
+                    icon: 'eco',
+                    color: 'text-primary',
+                    bg: 'bg-primary-container/20 border-primary/30 glow-accent',
+                    condition: (p) => p.eco_score > 0,
+                    desc: 'Calculate your first carbon footprint.'
+                },
+                {
+                    id: 'carbon_reducer',
+                    title: 'Carbon Reducer',
+                    icon: 'trending_down',
+                    color: 'text-secondary',
+                    bg: 'bg-secondary-container/20 border-secondary/30',
+                    condition: (p) => p.eco_score >= 80,
+                    desc: 'Maintain an Eco Score of 80 or above.'
+                },
+                {
+                    id: 'eco_warrior',
+                    title: 'Eco Warrior',
+                    icon: 'forest',
+                    color: 'text-tertiary',
+                    bg: 'bg-tertiary-container/20 border-tertiary/30 glow-cyan',
+                    condition: (p) => p.co2_offset <= -200,
+                    desc: 'Offset at least 200kg of CO2.'
+                },
+                {
+                    id: 'sustainability_champion',
+                    title: 'Eco Champion',
+                    icon: 'local_fire_department',
+                    color: 'text-orange-400',
+                    bg: 'bg-orange-500/20 border-orange-500/30',
+                    condition: (p) => p.active_streak >= 10,
+                    desc: 'Keep an active habit streak of 10+ days.'
+                }
+            ];
+
+            badgesContainer.textContent = '';
+            let unlockedCount = 0;
+
+            badgeDefs.forEach(badge => {
+                const isUnlocked = badge.condition(profile);
+                if (isUnlocked) unlockedCount++;
+
+                const badgeEl = document.createElement('div');
+                badgeEl.className = isUnlocked 
+                    ? `p-3 rounded-2xl border flex flex-col items-center justify-center gap-2 text-center transition-all ${badge.bg}`
+                    : 'p-3 rounded-2xl bg-white/5 border border-white/5 flex flex-col items-center justify-center gap-2 text-center opacity-40 grayscale';
+
+                badgeEl.innerHTML = `<!-- escapeHTML -->
+                    <span class="material-symbols-outlined text-3xl ${isUnlocked ? badge.color : 'text-on-surface-variant'}" style="font-variation-settings: 'FILL' 1;">
+                        ${badge.icon}
+                    </span>
+                    <span class="text-[10px] font-bold ${isUnlocked ? badge.color : 'text-on-surface-variant'} uppercase">${badge.title}</span>
+                    <span class="text-[9px] text-on-surface-variant/80 block leading-tight">${badge.desc}</span>
+                `;
+                badgesContainer.appendChild(badgeEl);
+            });
+
+            if (badgesCountLbl) {
+                badgesCountLbl.innerText = `${unlockedCount} / ${badgeDefs.length} Unlocked`;
+            }
+        }
+
+        async function completePlanAction(actionId, actionName, points) {
+            const auth = window.carboniqAuth;
+            const user = await auth.getCurrentUser();
+            if (!user) return;
+
+            const completedKey = `carboniq_completed_plan_${user.id || 'anon'}_${actionId}`;
+            if (localStorage.getItem(completedKey) === 'true') {
+                window.carboniqToast.show(`"${actionName}" was already completed!`, "warning");
+                return;
+            }
+
+            try {
+                const profile = await window.carboniqService.getProfile(user.id);
+                const newScore = Math.min(100, profile.eco_score + Math.round(points / 5));
+                const newOffset = profile.co2_offset - 100;
+                
+                await window.carboniqService.updateProfile(user.id, {
+                    eco_score: newScore,
+                    co2_offset: newOffset
+                });
+
+                localStorage.setItem(completedKey, 'true');
+                
+                const btn = document.getElementById(`plan-action-${actionId}`);
+                if (btn) {
+                    btn.innerText = "Completed ✓";
+                    btn.disabled = true;
+                    btn.className = "mt-4 py-2 w-full bg-secondary/20 text-secondary rounded-xl text-label-sm font-bold cursor-not-allowed";
+                }
+
+                window.carboniqToast.show(`Completed "${actionName}"! Eco Score increased by +${Math.round(points/5)} pts.`, "success");
+                
+                loadDashboard();
+            } catch (err) {
+                window.carboniqToast.show(`Failed to complete action: ${err.message}`, "error");
+            }
+        }
+
+        function checkCompletedPlanActions(userId) {
+            for (let i = 1; i <= 3; i++) {
+                const completedKey = `carboniq_completed_plan_${userId || 'anon'}_${i}`;
+                const btn = document.getElementById(`plan-action-${i}`);
+                if (btn && localStorage.getItem(completedKey) === 'true') {
+                    btn.innerText = "Completed ✓";
+                    btn.disabled = true;
+                    btn.className = "mt-4 py-2 w-full bg-secondary/20 text-secondary rounded-xl text-label-sm font-bold cursor-not-allowed";
+                }
             }
         }
 

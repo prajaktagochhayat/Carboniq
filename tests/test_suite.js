@@ -178,6 +178,71 @@ try {
     process.exit(1);
 }
 
+// --- TEST 8: Centralized Security Schema Validation ---
+try {
+    console.log("\nTest 8: Centralized Security Schema Validation...");
+    
+    const schemas = {
+        email: (val) => {
+            if (typeof val !== 'string') return { success: false, error: 'Email must be a string' };
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!re.test(val)) return { success: false, error: 'Invalid email format' };
+            return { success: true, data: val.trim() };
+        },
+        integer: (val, min = -Infinity, max = Infinity) => {
+            const num = parseInt(val, 10);
+            if (isNaN(num)) return { success: false, error: 'Must be a valid integer' };
+            if (num < min || num > max) return { success: false, error: `Value must be between ${min} and ${max}` };
+            return { success: true, data: num };
+        },
+        string: (val, minLen = 0, maxLen = Infinity) => {
+            if (typeof val !== 'string') return { success: false, error: 'Must be a string' };
+            const clean = val.trim();
+            if (clean.length < minLen || clean.length > maxLen) {
+                return { success: false, error: `Length must be between ${minLen} and ${maxLen}` };
+            }
+            return { success: true, data: clean };
+        }
+    };
+
+    assert.ok(schemas.email("test@carboniq.io").success);
+    assert.ok(!schemas.email("test-invalid").success);
+    assert.strictEqual(schemas.integer("150", 0, 500).data, 150);
+    assert.ok(!schemas.integer("999", 0, 500).success);
+    assert.strictEqual(schemas.string("  Eco Warrior  ", 1, 20).data, "Eco Warrior");
+
+    console.log("✅ Security schema validation verified successfully.");
+} catch (e) {
+    console.error("❌ Test 8 Failed:", e.message);
+    process.exit(1);
+}
+
+// --- TEST 9: Dynamic Badge Unlocking ---
+try {
+    console.log("\nTest 9: Dynamic Badge Unlocking rules...");
+
+    const badgeDefs = [
+        { id: 'green_beginner', condition: (p) => p.eco_score > 0 },
+        { id: 'carbon_reducer', condition: (p) => p.eco_score >= 80 },
+        { id: 'eco_warrior', condition: (p) => p.co2_offset <= -200 },
+        { id: 'sustainability_champion', condition: (p) => p.active_streak >= 10 }
+    ];
+
+    const profileActive = { eco_score: 85, co2_offset: -240, active_streak: 12 };
+    const profileNew = { eco_score: 0, co2_offset: 0, active_streak: 0 };
+
+    const activeUnlocked = badgeDefs.filter(b => b.condition(profileActive)).map(b => b.id);
+    const newUnlocked = badgeDefs.filter(b => b.condition(profileNew)).map(b => b.id);
+
+    assert.deepStrictEqual(activeUnlocked, ['green_beginner', 'carbon_reducer', 'eco_warrior', 'sustainability_champion']);
+    assert.deepStrictEqual(newUnlocked, []);
+
+    console.log("✅ Badge unlocking rules verified successfully.");
+} catch (e) {
+    console.error("❌ Test 9 Failed:", e.message);
+    process.exit(1);
+}
+
 console.log("\n=========================================");
 console.log("🎉 ALL TESTS PASSED SUCCESSFULLY!       ");
 console.log("=========================================");

@@ -268,14 +268,14 @@ window.addEventListener('load', () => {
 <label for="commute-ratio" class="text-on-surface-variant">Commute Green Ratio</label>
 <span id="commute-ratio-pct" class="text-primary font-bold">65%</span>
 </div>
-<input id="commute-ratio" class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer slider-thumb" max="100" min="0" type="range" value="65"/>
+<input id="commute-ratio" class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer slider-thumb" max="100" min="0" type="range" value="65" aria-label="Commute Green Ratio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65"/>
 </div>
 <div class="space-y-3">
 <div class="flex justify-between text-label-md">
 <label for="renewable-share" class="text-on-surface-variant">Renewable Energy Share</label>
 <span id="renewable-share-pct" class="text-primary font-bold">40%</span>
 </div>
-<input id="renewable-share" class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer slider-thumb" max="100" min="0" type="range" value="40"/>
+<input id="renewable-share" class="w-full h-1.5 bg-surface-container-highest rounded-full appearance-none cursor-pointer slider-thumb" max="100" min="0" type="range" value="40" aria-label="Renewable Energy Share" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"/>
 </div>
 </div>
 <!-- Result Counter -->
@@ -458,25 +458,14 @@ window.addEventListener('load', () => {
             if (!user) return;
 
             try {
-                if (auth.isMockMode) {
-                    const savedProfile = localStorage.getItem("carboniq_mock_profile");
-                    if (savedProfile) {
-                        const profile = JSON.parse(savedProfile);
-                        // Back-calculate starting footprint from eco score
-                        baseFootprint = parseFloat(((100 - profile.eco_score) / 5).toFixed(1)) || 5.8;
-                    }
+                const footprints = await window.carboniqService.getFootprints(user.id);
+                if (footprints && footprints.length > 0) {
+                    baseFootprint = parseFloat(footprints[0].total_co2) || 5.8;
                 } else {
-                    // Fetch latest footprints row
-                    const { data, error } = await auth.supabase
-                        .from('footprints')
-                        .select('total_co2')
-                        .eq('user_id', user.id)
-                        .order('created_at', { ascending: false })
-                        .limit(1)
-                        .maybeSingle();
-                    if (error) throw error;
-                    if (data) {
-                        baseFootprint = parseFloat(data.total_co2) || 5.8;
+                    // Fallback to back-calculating from profile
+                    const profile = await window.carboniqService.getProfile(user.id);
+                    if (profile) {
+                        baseFootprint = parseFloat(((100 - profile.eco_score) / 5).toFixed(1)) || 5.8;
                     }
                 }
                 updateSimulation();
@@ -518,6 +507,7 @@ window.addEventListener('load', () => {
         if (commuteRatio && commuteRatioPct) {
             commuteRatio.addEventListener('input', (e) => {
                 commuteRatioPct.textContent = `${e.target.value}%`;
+                commuteRatio.setAttribute('aria-valuenow', e.target.value);
             });
         }
 
@@ -526,6 +516,7 @@ window.addEventListener('load', () => {
         if (renewableShare && renewableSharePct) {
             renewableShare.addEventListener('input', (e) => {
                 renewableSharePct.textContent = `${e.target.value}%`;
+                renewableShare.setAttribute('aria-valuenow', e.target.value);
             });
         }
 
